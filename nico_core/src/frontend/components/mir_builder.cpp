@@ -1115,7 +1115,7 @@ std::any MIRBuilder::visit(Expr::Loop* expr, bool as_lvalue) {
     return std::any();
 }
 
-void MIRBuilder::run_build(std::unique_ptr<FrontendContext>& context) {
+void MIRBuilder::run_build(std::shared_ptr<FrontendContext>& context) {
     for (size_t i = context->stmts_processed; i < context->stmts.size(); ++i) {
         context->stmts[i]->accept(this);
     }
@@ -1124,7 +1124,7 @@ void MIRBuilder::run_build(std::unique_ptr<FrontendContext>& context) {
     );
 }
 
-void MIRBuilder::build_mir(std::unique_ptr<FrontendContext>& context) {
+void MIRBuilder::build_mir(std::shared_ptr<FrontendContext>& context) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");
     }

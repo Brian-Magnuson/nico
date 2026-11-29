@@ -1824,7 +1824,7 @@ bool CodeGenerator::verify_ir() {
 }
 
 void CodeGenerator::generate_preamble(
-    const std::unique_ptr<FrontendContext>& context
+    const std::shared_ptr<FrontendContext>& context
 ) {
     // Add the nico runtime functions to the module.
     add_c_functions();
@@ -1845,7 +1845,7 @@ void CodeGenerator::generate_preamble(
 }
 
 void CodeGenerator::generate_script_func(
-    const std::unique_ptr<FrontendContext>& context,
+    const std::shared_ptr<FrontendContext>& context,
     std::string_view script_fn_name
 ) {
     llvm::FunctionType* script_fn_type =
@@ -1958,7 +1958,7 @@ void CodeGenerator::generate_main_func(
 }
 
 void CodeGenerator::generate_exe_ir(
-    std::unique_ptr<FrontendContext>& context,
+    std::shared_ptr<FrontendContext>& context,
     bool ir_printing_enabled,
     bool panic_recoverable,
     bool require_verification
@@ -1987,7 +1987,7 @@ void CodeGenerator::generate_exe_ir(
 }
 
 void CodeGenerator::generate_repl_ir(
-    std::unique_ptr<FrontendContext>& context,
+    std::shared_ptr<FrontendContext>& context,
     bool ir_printing_enabled,
     bool require_verification
 ) {

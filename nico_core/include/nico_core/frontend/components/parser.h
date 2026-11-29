@@ -706,7 +706,7 @@ class Parser {
      *
      * Upon success, the parsed AST will be appended to the context's AST.
      */
-    void run_parse(std::unique_ptr<FrontendContext>& context);
+    void run_parse(std::shared_ptr<FrontendContext>& context);
 
 public:
     /**
@@ -721,7 +721,7 @@ public:
      * false.
      */
     static void
-    parse(std::unique_ptr<FrontendContext>& context, bool repl_mode = false);
+    parse(std::shared_ptr<FrontendContext>& context, bool repl_mode = false);
 };
 
 } // namespace nico

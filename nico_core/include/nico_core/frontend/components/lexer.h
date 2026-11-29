@@ -290,7 +290,7 @@ class Lexer {
      *
      * @param context The context to add the tokens to.
      */
-    void run_scan(std::unique_ptr<FrontendContext>& context);
+    void run_scan(std::shared_ptr<FrontendContext>& context);
 
 public:
     /**
@@ -304,7 +304,7 @@ public:
      * false.
      */
     static void scan(
-        std::unique_ptr<FrontendContext>& context,
+        std::shared_ptr<FrontendContext>& context,
         const std::shared_ptr<CodeFile>& file,
         bool repl_mode = false
     );

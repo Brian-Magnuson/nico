@@ -2350,7 +2350,7 @@ std::optional<std::shared_ptr<Annotation>> Parser::annotation() {
 
 // MARK: Interface
 
-void Parser::run_parse(std::unique_ptr<FrontendContext>& context) {
+void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
     size_t start_size = context->stmts.size();
 
     while (!is_at_end()) {
@@ -2391,7 +2391,7 @@ void Parser::run_parse(std::unique_ptr<FrontendContext>& context) {
     }
 }
 
-void Parser::parse(std::unique_ptr<FrontendContext>& context, bool repl_mode) {
+void Parser::parse(std::shared_ptr<FrontendContext>& context, bool repl_mode) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");
     }

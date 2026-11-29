@@ -410,7 +410,7 @@ std::any GlobalChecker::visit(Stmt::Eof*) {
     return std::any();
 }
 
-void GlobalChecker::run_check(std::unique_ptr<FrontendContext>& context) {
+void GlobalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     symbol_tree->clear_modified();
 
     for (size_t i = context->stmts_processed; i < context->stmts.size(); ++i) {
@@ -437,7 +437,7 @@ void GlobalChecker::run_check(std::unique_ptr<FrontendContext>& context) {
 }
 
 void GlobalChecker::check(
-    std::unique_ptr<FrontendContext>& context, bool repl_mode
+    std::shared_ptr<FrontendContext>& context, bool repl_mode
 ) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");

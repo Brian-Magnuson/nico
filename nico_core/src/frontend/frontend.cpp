@@ -9,7 +9,7 @@
 
 namespace nico {
 
-std::unique_ptr<FrontendContext>&
+std::shared_ptr<FrontendContext>&
 Frontend::compile(const std::shared_ptr<CodeFile>& file) {
     context->mod_ctx.initialize();
     bool repl_mode = compile_mode == CompileMode::REPL;

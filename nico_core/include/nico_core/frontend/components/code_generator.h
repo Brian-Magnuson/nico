@@ -231,7 +231,7 @@ class CodeGenerator : public Stmt::Visitor, public Expr::Visitor {
      * @param context The front end context containing the AST to generate IR
      * for.
      */
-    void generate_preamble(const std::unique_ptr<FrontendContext>& context);
+    void generate_preamble(const std::shared_ptr<FrontendContext>& context);
 
     /**
      * @brief Generates the LLVM IR for the script function.
@@ -248,7 +248,7 @@ class CodeGenerator : public Stmt::Visitor, public Expr::Visitor {
      * @param script_fn_name The name of the script function to generate.
      */
     void generate_script_func(
-        const std::unique_ptr<FrontendContext>& context,
+        const std::shared_ptr<FrontendContext>& context,
         std::string_view script_fn_name
     );
 
@@ -302,7 +302,7 @@ public:
      * Defaults to true.
      */
     static void generate_exe_ir(
-        std::unique_ptr<FrontendContext>& context,
+        std::shared_ptr<FrontendContext>& context,
         bool ir_printing_enabled = false,
         bool panic_recoverable = false,
         bool require_verification = true
@@ -331,7 +331,7 @@ public:
      * Defaults to true.
      */
     static void generate_repl_ir(
-        std::unique_ptr<FrontendContext>& context,
+        std::shared_ptr<FrontendContext>& context,
         bool ir_printing_enabled = false,
         bool require_verification = true
     );

@@ -39,7 +39,7 @@ void run_mir_test(
 ) {
     nico::MIRValue::reset_counters();
     nico::BasicBlock::reset_counters();
-    auto context = std::make_unique<nico::FrontendContext>();
+    auto context = std::make_shared<nico::FrontendContext>();
 
     auto file = nico::make_test_code_file(source);
     // TODO: This ensures local variables have predictable symbols. There should

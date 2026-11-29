@@ -59,11 +59,11 @@ class GlobalChecker : public Stmt::Visitor {
      * @param repl_mode Whether or not the checker is running in REPL mode.
      * Defaults to false.
      */
-    void run_check(std::unique_ptr<FrontendContext>& context);
+    void run_check(std::shared_ptr<FrontendContext>& context);
 
 public:
     static void
-    check(std::unique_ptr<FrontendContext>& context, bool repl_mode = false);
+    check(std::shared_ptr<FrontendContext>& context, bool repl_mode = false);
 };
 
 } // namespace nico

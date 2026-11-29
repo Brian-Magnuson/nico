@@ -42,7 +42,7 @@ void run_checker_stmt_test(
     nico::Diagnostics::inst().set_printing_enabled(printing_enabled);
 
     auto& errors = nico::Diagnostics::inst().get_errors();
-    auto context = std::make_unique<nico::FrontendContext>();
+    auto context = std::make_shared<nico::FrontendContext>();
     auto file = nico::make_test_code_file(src_code);
     nico::Lexer::scan(context, file);
     nico::Parser::parse(context);

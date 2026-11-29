@@ -63,7 +63,7 @@ class LocalChecker : public Stmt::Visitor {
      *
      * @param context The front end context containing the AST to type check.
      */
-    void run_check(std::unique_ptr<FrontendContext>& context);
+    void run_check(std::shared_ptr<FrontendContext>& context);
 
 public:
     /**
@@ -76,7 +76,7 @@ public:
      * Defaults to false.
      */
     static void
-    check(std::unique_ptr<FrontendContext>& context, bool repl_mode = false);
+    check(std::shared_ptr<FrontendContext>& context, bool repl_mode = false);
 };
 
 } // namespace nico

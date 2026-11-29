@@ -476,7 +476,7 @@ std::any LocalChecker::visit(Stmt::Eof* stmt) {
     return std::any();
 }
 
-void LocalChecker::run_check(std::unique_ptr<FrontendContext>& context) {
+void LocalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     symbol_tree->clear_modified();
 
     for (size_t i = context->stmts_processed; i < context->stmts.size(); ++i) {
@@ -501,7 +501,7 @@ void LocalChecker::run_check(std::unique_ptr<FrontendContext>& context) {
 }
 
 void LocalChecker::check(
-    std::unique_ptr<FrontendContext>& context, bool repl_mode
+    std::shared_ptr<FrontendContext>& context, bool repl_mode
 ) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");

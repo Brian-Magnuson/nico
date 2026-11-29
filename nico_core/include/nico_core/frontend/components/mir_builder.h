@@ -131,7 +131,7 @@ class MIRBuilder : public Stmt::Visitor, public Expr::Visitor {
     std::any visit(Expr::Conditional* expr, bool as_lvalue) override;
     std::any visit(Expr::Loop* expr, bool as_lvalue) override;
 
-    void run_build(std::unique_ptr<FrontendContext>& context);
+    void run_build(std::shared_ptr<FrontendContext>& context);
 
 public:
     /**
@@ -139,7 +139,7 @@ public:
      *
      * @param context The front end context containing the AST to build MIR for.
      */
-    static void build_mir(std::unique_ptr<FrontendContext>& context);
+    static void build_mir(std::shared_ptr<FrontendContext>& context);
 };
 
 } // namespace nico

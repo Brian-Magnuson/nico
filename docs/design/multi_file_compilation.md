@@ -297,7 +297,7 @@ This means that the global checker is the earliest stage in the compiler that ca
 We still need to be careful, however. 
 Currently, the global checker's check function looks like this:
 ```cpp
-void GlobalChecker::run_check(std::unique_ptr<FrontendContext>& context) {
+void GlobalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     symbol_tree->clear_modified();
 
     for (size_t i = context->stmts_processed; i < context->stmts.size(); ++i) {

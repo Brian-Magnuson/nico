@@ -19,8 +19,8 @@ namespace nico {
 class Frontend {
     // The compile mode for this front end.
     CompileMode compile_mode;
-    // The unique front end context.
-    std::unique_ptr<FrontendContext> context;
+    // The shared front end context.
+    std::shared_ptr<FrontendContext> context;
     // A flag to indicate whether panic is recoverable.
     bool panic_recoverable = false;
     // A flag to indicate whether IR should be printed just before verification.
@@ -29,7 +29,7 @@ class Frontend {
 public:
     Frontend(CompileMode mode)
         : compile_mode(mode),
-          context(std::make_unique<FrontendContext>(mode)) {}
+          context(std::make_shared<FrontendContext>(mode)) {}
 
     /**
      * @brief Compiles the given code file.
@@ -41,9 +41,9 @@ public:
      * context will contain the generated LLVM module and context.
      *
      * @param file The code file to compile.
-     * @return A unique pointer reference to the front end context.
+     * @return A shared pointer reference to the front end context.
      */
-    std::unique_ptr<FrontendContext>&
+    std::shared_ptr<FrontendContext>&
     compile(const std::shared_ptr<CodeFile>& file);
 
     /**
