@@ -1,6 +1,7 @@
 #include "nico_core/frontend/utils/annotation_checker.h"
 
 #include "nico_core/frontend/utils/symbol_node.h"
+#include "nico_core/shared/diagnostics.h"
 
 namespace nico {
 
@@ -104,7 +105,10 @@ std::any AnnotationChecker::visit(Annotation::Object* annotation) {
                     "`.",
                 field.identifier->location
             );
-            Diagnostics::inst().emit_note("Previous field with the same name declared here.", existing_binding->location);
+            Diagnostics::inst().emit_note(
+                "Previous field with the same name declared here.",
+                existing_binding->location
+            );
             has_error = true;
             continue;
         }

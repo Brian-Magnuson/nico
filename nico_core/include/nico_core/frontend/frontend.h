@@ -28,8 +28,7 @@ class Frontend {
 
 public:
     Frontend(CompileMode mode)
-        : compile_mode(mode),
-          context(std::make_shared<FrontendContext>(mode)) {}
+        : compile_mode(mode), context(FrontendContext::create(mode)) {}
 
     /**
      * @brief Compiles the given code file.

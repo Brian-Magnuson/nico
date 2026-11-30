@@ -2,8 +2,10 @@
 
 #include <vector>
 
+#include "nico_core/frontend/utils/frontend_context.h"
 #include "nico_core/frontend/utils/type_node.h"
 #include "nico_core/shared/diagnostics.h"
+#include "nico_core/shared/ir_module_context.h"
 #include "nico_core/shared/sets.h"
 #include "nico_core/shared/utils.h"
 
@@ -87,8 +89,15 @@ void SymbolTree::install_primitive_types() {
     modified = true;
 }
 
-void SymbolTree::install_context_dependent_types(IRModuleContext& mod_ctx) {
+void SymbolTree::install_context_dependent_types() {
     modified = true;
+
+    // We use two statements here instead of one because clang tidy will
+    // complain about us not using the frontend context header even though we
+    // actually need it.
+    std::shared_ptr<FrontendContext> context = this->context.lock();
+    IRModuleContext& mod_ctx = context->mod_ctx;
+
     std::vector<std::shared_ptr<Node::PrimitiveType>> context_dependent_types =
         {Node::PrimitiveType::create(
              reserved_scope,
@@ -156,7 +165,7 @@ bool SymbolTree::try_resolve_name_downward_from_scope(
     }
 }
 
-void SymbolTree::initialize(IRModuleContext& mod_ctx) {
+void SymbolTree::initialize() {
     root_scope = Node::RootScope::create();
     root_scope->symbol = "";
     current_scope = root_scope;
@@ -166,7 +175,7 @@ void SymbolTree::initialize(IRModuleContext& mod_ctx) {
     modified = false;
 
     install_primitive_types();
-    install_context_dependent_types(mod_ctx);
+    install_context_dependent_types();
 }
 
 bool SymbolTree::register_symbol(

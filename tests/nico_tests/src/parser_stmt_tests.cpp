@@ -1,4 +1,3 @@
-#include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -22,7 +21,7 @@ using nico::Err;
 void run_parser_stmt_test(
     std::string_view src_code, const std::vector<std::string>& expected
 ) {
-    auto context = std::make_shared<nico::FrontendContext>();
+    auto context = nico::FrontendContext::create();
     auto file = nico::make_test_code_file(src_code);
     nico::Lexer::scan(context, file);
     nico::Parser::parse(context);
@@ -49,7 +48,7 @@ void run_parser_stmt_error_test(
 ) {
     nico::Diagnostics::inst().set_printing_enabled(print_errors);
 
-    auto context = std::make_shared<nico::FrontendContext>();
+    auto context = nico::FrontendContext::create();
     auto file = nico::make_test_code_file(src_code);
     nico::Lexer::scan(context, file);
     nico::Parser::parse(context);

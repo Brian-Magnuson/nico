@@ -22,12 +22,15 @@ namespace nico {
 /**
  * @brief A front end context, which contains the current status, AST, and
  * symbol tree.
- *
- * This class is move only. It cannot be copied.
- *
- * It is recommended to use a `std::unique_ptr` for this class.
  */
-class FrontendContext {
+class FrontendContext : public std::enable_shared_from_this<FrontendContext> {
+    /**
+     * @brief A private struct used to restrict access to constructors.
+     */
+    struct Private {
+        explicit Private() = default;
+    };
+
 public:
     // The current status of the front end.
     VariantStatus status = Status::Ok();
@@ -49,8 +52,20 @@ public:
     // The name to use for script functions generated in the module.
     std::string script_fn_name;
 
-    FrontendContext(CompileMode compile_mode = CompileMode::None) {
-        initialize(compile_mode);
+    FrontendContext(Private) {}
+
+    /**
+     * @brief Creates a new front end context.
+     *
+     * @param compile_mode The compile mode to use for the context. Default is
+     * `CompileMode::None`.
+     * @return A shared pointer to the newly created front end context.
+     */
+    static std::shared_ptr<FrontendContext>
+    create(CompileMode compile_mode = CompileMode::None) {
+        auto context = std::make_shared<FrontendContext>(Private());
+        context->initialize(compile_mode);
+        return context;
     }
 
     /**
@@ -69,7 +84,7 @@ public:
         mir_module = MIRModule::create();
         stmts_processed = 0;
         mod_ctx.initialize();
-        symbol_tree = std::make_shared<SymbolTree>(mod_ctx);
+        symbol_tree = std::make_shared<SymbolTree>(shared_from_this());
 
         main_fn_name = (compile_modes::uses_jit(compile_mode) ? "$" : "") +
                        std::string(nico::config::default_main_fn_name);

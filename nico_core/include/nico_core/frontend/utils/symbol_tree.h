@@ -10,9 +10,10 @@
 
 #include "nico_core/frontend/utils/ast_node.h"
 #include "nico_core/frontend/utils/symbol_node.h"
-#include "nico_core/shared/ir_module_context.h"
 
 namespace nico {
+
+class FrontendContext;
 
 /**
  * @brief A symbol tree that represents the structure of the program's symbols.
@@ -27,6 +28,10 @@ class SymbolTree {
     // Whether or not the symbol tree has been modified since this flag was
     // cleared or the tree was created/reset.
     bool modified = false;
+    // A back-reference to the front end context that owns this symbol tree.
+    // This is used to access the IR module context when installing
+    // context-dependent types.
+    std::weak_ptr<FrontendContext> context;
 
     /**
      * @brief Installs primitive types into the root scope of the symbol tree.
@@ -40,7 +45,7 @@ class SymbolTree {
      * Context-dependent types are types that depend on the IR module context,
      * such as pointer-sized integer types (`intptr` and `uintptr`).
      */
-    void install_context_dependent_types(IRModuleContext& mod_ctx);
+    void install_context_dependent_types();
 
     /**
      * @brief Attempts to fully resolve a name starting from a given scope and
@@ -90,7 +95,10 @@ public:
      * @brief Constructs a symbol tree with a root scope and installs primitive
      * types.
      */
-    SymbolTree(IRModuleContext& mod_ctx) { initialize(mod_ctx); }
+    SymbolTree(std::shared_ptr<FrontendContext> context)
+        : context(context) {
+        initialize();
+    }
 
     /**
      * @brief Initializes the symbol tree. Can also be used to reset the symbol
@@ -102,11 +110,8 @@ public:
      *
      * This function should be called before starting a new type-checking pass
      * or when reinitializing the symbol tree.
-     *
-     * @param mod_ctx The IR module context. Important for initializing the
-     * symbol tree with the correct primitive types.
      */
-    void initialize(IRModuleContext& mod_ctx);
+    void initialize();
 
     /**
      * @brief Checks if the symbol tree has been modified since the last
