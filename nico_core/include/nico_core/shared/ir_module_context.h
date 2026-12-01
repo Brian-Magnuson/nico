@@ -73,7 +73,7 @@ public:
      *
      * @param module_name The name of the module. Defaults to "main".
      */
-    void initialize(std::string_view module_name = "main") {
+    void initialize(std::string_view module_name) {
         // The module must be destroyed before the context, so we set it to
         // nullptr first to ensure the correct destruction order in case of an
         // exception.
@@ -123,6 +123,18 @@ public:
     }
 
     /**
+     * @brief Sets the name of the IR module.
+     *
+     * @param module_name The new name for the IR module.
+     */
+    void set_module_name(std::string_view module_name) {
+        if (ir_module == nullptr) {
+            panic("IRModuleContext is not initialized.");
+        }
+        ir_module->setModuleIdentifier(std::string(module_name));
+    }
+
+    /**
      * @brief Get the width of a pointer in bits based on the data layout of the
      * IR module.
      *
@@ -133,10 +145,7 @@ public:
      */
     uint8_t get_ptr_width() const {
         if (ir_module == nullptr) {
-            panic(
-                "IRModuleContext is not "
-                "initialized."
-            );
+            panic("IRModuleContext is not initialized.");
         }
         return ir_module->getDataLayout().getPointerSizeInBits();
     }
