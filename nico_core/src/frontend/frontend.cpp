@@ -11,7 +11,7 @@ namespace nico {
 
 std::shared_ptr<FrontendContext>&
 Frontend::compile(const std::shared_ptr<CodeFile>& file) {
-    context->mod_ctx.initialize();
+    context->mod_ctx.initialize(context->module_name);
     bool repl_mode = compile_mode == CompileMode::REPL;
 
     Lexer::scan(context, file, repl_mode);

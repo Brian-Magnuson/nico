@@ -147,6 +147,22 @@ break_message(std::string_view message, size_t max_length);
  */
 std::string remove_empty_lines(const std::string_view input);
 
+/**
+ * @brief Takes a string view and returns a modified copy of the string that is
+ * a valid Nico identifier (matches the regex `[a-zA-Z_][a-zA-Z0-9_]*`).
+ *
+ * The conversion strategy is as follows:
+ * - If the string is empty, add a single underscore to the string.
+ * - If the first character is a number, prepend an underscore to the string.
+ * - Replace any character that is not a letter, number, or underscore with an
+ * underscore.
+ *
+ * @param input The input string view to convert. Will not be modified.
+ * @return std::string A new string that is a valid Nico identifier. The
+ * original string view is not modified.
+ */
+std::string string_to_identifier(const std::string_view input);
+
 } // namespace nico
 
 #endif // NICO_CORE_UTILS_H

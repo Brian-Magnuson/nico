@@ -95,4 +95,27 @@ std::string remove_empty_lines(const std::string_view input) {
     return output;
 }
 
+std::string string_to_identifier(const std::string_view input) {
+    if (input.empty()) {
+        return "_";
+    }
+
+    const bool starts_with_number = input[0] >= '0' && input[0] <= '9';
+    std::string output;
+    output.reserve(input.size() + starts_with_number);
+
+    if (starts_with_number) {
+        output.push_back('_');
+    }
+
+    for (const char ch : input) {
+        const bool is_letter =
+            (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+        const bool is_number = ch >= '0' && ch <= '9';
+        output.push_back(is_letter || is_number || ch == '_' ? ch : '_');
+    }
+
+    return output;
+}
+
 } // namespace nico

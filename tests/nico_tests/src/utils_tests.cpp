@@ -141,6 +141,24 @@ TEST_CASE("Utility remove empty lines", "[utils]") {
     }
 }
 
+TEST_CASE("Utility string to identifier", "[utils]") {
+    SECTION("Preserve valid identifiers") {
+        REQUIRE(nico::string_to_identifier("valid_Name9") == "valid_Name9");
+    }
+
+    SECTION("Prefix identifiers that start with a number") {
+        REQUIRE(nico::string_to_identifier("9cats") == "_9cats");
+    }
+
+    SECTION("Replace invalid characters") {
+        REQUIRE(nico::string_to_identifier("two words-!") == "two_words__");
+    }
+
+    SECTION("Convert empty input to a valid identifier") {
+        REQUIRE(nico::string_to_identifier("") == "_");
+    }
+}
+
 TEST_CASE("Utility set operations", "[utils]") {
     SECTION("Set equals") {
         std::unordered_set<int> set1 = {1, 2, 3};
