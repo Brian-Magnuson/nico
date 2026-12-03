@@ -53,6 +53,13 @@ inline constexpr std::string_view default_main_fn_name = "main";
 inline constexpr std::string_view default_script_fn_name = "$script";
 
 /**
+ * @brief The default name of the module.
+ *
+ * This value can be adjusted in the config header.
+ */
+inline constexpr std::string_view default_module_name = "<unnamed_module>";
+
+/**
  * @brief The path to the runtime library used by the Nico compiler.
  *
  * This should be set automatically by the build system.

@@ -71,7 +71,7 @@ public:
     /**
      * @brief Initialize an IRModuleContext with a new LLVM context and module.
      *
-     * @param module_name The name of the module. Defaults to "main".
+     * @param module_name The name of the module.
      */
     void initialize(std::string_view module_name) {
         // The module must be destroyed before the context, so we set it to

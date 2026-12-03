@@ -86,7 +86,7 @@ public:
         scanned_tokens.clear();
         stmts.clear();
         mir_module = MIRModule::create();
-        module_name = "main";
+        module_name = std::string(nico::config::default_module_name);
         // TODO: Use a better way to initialize the module name.
         stmts_processed = 0;
         mod_ctx.initialize(module_name);
