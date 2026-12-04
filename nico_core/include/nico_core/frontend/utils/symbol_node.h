@@ -116,8 +116,6 @@ public:
 protected:
     ILocatable(Private, const Location& location)
         : Node(Private()), location(location) {}
-    // TODO: See if we can remove the default constructor and require all
-    // locatable nodes to have a location set upon creation.
 };
 
 /**
@@ -426,6 +424,12 @@ public:
     static std::shared_ptr<LocalScope> create(
         std::shared_ptr<Node::IScope> parent, std::shared_ptr<Expr::Block> block
     );
+
+    /**
+     * @brief Resets the static counter for generating unique identifiers for
+     * local scopes.
+     */
+    static void reset_counters() { next_scope_id = 0; }
 
     virtual bool add_child(
         SymbolTree& symbol_tree,

@@ -42,9 +42,6 @@ void run_mir_test(
     auto context = nico::FrontendContext::create();
 
     auto file = nico::make_test_code_file(source);
-    // TODO: This ensures local variables have predictable symbols. There should
-    // be a better way to do this.
-    nico::Node::LocalScope::next_scope_id = 0;
     nico::Lexer::scan(context, file);
     nico::Parser::parse(context);
     nico::GlobalChecker::check(context);

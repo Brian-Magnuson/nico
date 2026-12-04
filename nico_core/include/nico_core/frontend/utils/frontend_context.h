@@ -46,9 +46,7 @@ public:
     // The symbol tree used for type checking.
     std::shared_ptr<SymbolTree> symbol_tree;
     // The name of the Nico module.
-    std::string module_name = "main";
-    // TODO: Use a better way to initialize the module name.
-
+    std::string module_name;
     // The LLVM module and context used for code generation.
     IRModuleContext mod_ctx;
     // The name of the main function generated in the module.

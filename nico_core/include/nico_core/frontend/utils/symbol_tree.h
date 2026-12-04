@@ -100,6 +100,8 @@ public:
         initialize();
     }
 
+    ~SymbolTree() { nico::Node::LocalScope::reset_counters(); }
+
     /**
      * @brief Initializes the symbol tree. Can also be used to reset the symbol
      * tree to its initial state.
