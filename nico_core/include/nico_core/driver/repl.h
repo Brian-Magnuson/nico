@@ -8,7 +8,6 @@
 
 #include "nico_core/backend/jit.h"
 #include "nico_core/frontend/frontend.h"
-#include "nico_core/shared/compile_mode.h"
 
 namespace nico {
 
@@ -56,8 +55,10 @@ class REPL {
     std::istream* const in = &std::cin;
     // The output stream (usually std::cout).
     std::ostream* const out = &std::cout;
+    // A reusable frontend context for the frontend.
+    std::optional<std::shared_ptr<FrontendContext>> reusable_context;
     // The frontend instance for compiling code.
-    Frontend frontend = Frontend(CompileMode::REPL);
+    Frontend frontend;
     // The JIT instance for executing compiled code.
     std::unique_ptr<IJIT> jit = std::make_unique<SimpleJIT>();
     // The current input buffer.

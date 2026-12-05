@@ -74,7 +74,7 @@ void run_jit_test(
     // cerr string.
     nico::Diagnostics::inst().set_printing_enabled(true);
 
-    nico::Frontend frontend(nico::CompileMode::JIT);
+    nico::Frontend frontend;
     if (options.expect_panic) {
         // If we expect to panic, enable panic recovery to avoid
         // terminating the program.
@@ -83,7 +83,8 @@ void run_jit_test(
 
     frontend.set_ir_printing_enabled(options.print_ir);
 
-    std::shared_ptr<nico::FrontendContext>& context = frontend.compile(file);
+    auto context = nico::FrontendContext::create(nico::CompileMode::JIT);
+    frontend.compile(file, context);
     REQUIRE(IS_VARIANT(context->status, nico::Status::Ok));
 
     if (options.print_symbol_tree) {
@@ -155,7 +156,6 @@ void run_jit_test(
         CHECK(out == *options.expected_output);
     }
 
-    frontend.reset();
     jit->reset();
 }
 

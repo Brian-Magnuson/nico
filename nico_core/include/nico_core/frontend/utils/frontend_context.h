@@ -34,6 +34,8 @@ class FrontendContext : public std::enable_shared_from_this<FrontendContext> {
 public:
     // The current status of the front end.
     VariantStatus status = Status::Ok();
+    // The compile mode for this front end.
+    CompileMode compile_mode = CompileMode::None;
     // The tokens scanned from the last input.
     std::vector<std::shared_ptr<Token>> scanned_tokens;
     // The AST containing all statements processed so far.
@@ -81,6 +83,7 @@ public:
      */
     void initialize(CompileMode compile_mode = CompileMode::None) {
         status = Status::Ok();
+        this->compile_mode = compile_mode;
         scanned_tokens.clear();
         stmts.clear();
         mir_module = MIRModule::create();

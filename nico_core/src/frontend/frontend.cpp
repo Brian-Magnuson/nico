@@ -10,31 +10,35 @@
 
 namespace nico {
 
-std::shared_ptr<FrontendContext>&
-Frontend::compile(const std::shared_ptr<CodeFile>& file) {
+void Frontend::compile(
+    const std::shared_ptr<CodeFile>& file,
+    std::shared_ptr<FrontendContext>& context
+) {
     std::string module_name = string_to_identifier(
         std::filesystem::path(file->path_string).stem().string()
     );
     context->mod_ctx.initialize(module_name);
     context->set_module_name(module_name);
 
-    bool repl_mode = compile_mode == CompileMode::REPL;
+    bool repl_mode = context->compile_mode == CompileMode::REPL;
+    // TODO: We shouldn't need to pass repl_mode to these functions if it can be
+    // determined from the context. Refactor later.
 
     Lexer::scan(context, file, repl_mode);
     if (!IS_VARIANT(context->status, Status::Ok))
-        return context;
+        return;
 
     Parser::parse(context, repl_mode);
     if (!IS_VARIANT(context->status, Status::Ok))
-        return context;
+        return;
 
     GlobalChecker::check(context, repl_mode);
     if (!IS_VARIANT(context->status, Status::Ok))
-        return context;
+        return;
 
     LocalChecker::check(context, repl_mode);
     if (!IS_VARIANT(context->status, Status::Ok))
-        return context;
+        return;
 
     if (repl_mode) {
         CodeGenerator::generate_repl_ir(context, ir_printing_enabled);
@@ -49,7 +53,7 @@ Frontend::compile(const std::shared_ptr<CodeFile>& file) {
 
     context->commit();
 
-    return context;
+    return;
 }
 
 } // namespace nico

@@ -3,6 +3,7 @@
 #include "project_config.h"
 
 #include "nico_core/shared/code_file.h"
+#include "nico_core/shared/compile_mode.h"
 #include "nico_core/shared/diagnostics.h"
 #include "nico_core/shared/status.h"
 
@@ -37,7 +38,7 @@ void REPL::discard(bool with_warning) {
 
 void REPL::reset() {
     input.clear();
-    frontend.reset();
+    reusable_context = std::nullopt;
     jit->reset();
     *out << "REPL state has been reset.\n";
     continue_mode = false;
@@ -156,18 +157,34 @@ void REPL::run_repl() {
         // Put the input in a CodeFile.
         std::shared_ptr<CodeFile> code_file =
             CodeFile::from_string(std::move(input), "<stdin>");
-        // Compile the CodeFile.
-        std::shared_ptr<FrontendContext>& context = frontend.compile(code_file);
 
-        if (IS_VARIANT(context->status, Status::Ok)) {
+        // Compile the CodeFile.
+        if (!reusable_context.has_value()) {
+            reusable_context = FrontendContext::create(CompileMode::REPL);
+        }
+        frontend.compile(code_file, reusable_context.value());
+
+        if (IS_VARIANT(reusable_context.value()->status, Status::Ok)) {
             // If the input compiled successfully, add the module to the JIT and
             // run the main function.
-            auto err = jit->add_module_and_context(std::move(context->mod_ctx));
-            auto result = jit->run_main_func(0, nullptr, context->main_fn_name);
+            auto err = jit->add_module_and_context(
+                std::move(reusable_context.value()->mod_ctx)
+            );
+            auto result = jit->run_main_func(
+                0,
+                nullptr,
+                reusable_context.value()->main_fn_name
+            );
             input.clear();
             continue_mode = false;
         }
-        else if (WITH_VARIANT(context->status, Status::Pause, pause_state)) {
+        else if (
+            WITH_VARIANT(
+                reusable_context.value()->status,
+                Status::Pause,
+                pause_state
+            )
+        ) {
             if (pause_state->request == Request::Input) {
                 continue_mode = true;
                 input += "\n";
@@ -179,7 +196,7 @@ void REPL::run_repl() {
                 discard(true);
             }
         }
-        else if (IS_VARIANT(context->status, Status::Error)) {
+        else if (IS_VARIANT(reusable_context.value()->status, Status::Error)) {
             // An error occurred; reset the input.
             *out << "Error occurred; exiting REPL..." << std::endl;
             break;

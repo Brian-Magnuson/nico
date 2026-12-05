@@ -8,7 +8,6 @@
 
 #include "nico_core/frontend/utils/frontend_context.h"
 #include "nico_core/shared/code_file.h"
-#include "nico_core/shared/compile_mode.h"
 
 namespace nico {
 
@@ -17,19 +16,12 @@ namespace nico {
  * checkers, and code generator.
  */
 class Frontend {
-    // The compile mode for this front end.
-    CompileMode compile_mode;
-    // The shared front end context.
-    std::shared_ptr<FrontendContext> context;
     // A flag to indicate whether panic is recoverable.
     bool panic_recoverable = false;
     // A flag to indicate whether IR should be printed just before verification.
     bool ir_printing_enabled = false;
 
 public:
-    Frontend(CompileMode mode)
-        : compile_mode(mode), context(FrontendContext::create(mode)) {}
-
     /**
      * @brief Compiles the given code file.
      *
@@ -42,8 +34,10 @@ public:
      * @param file The code file to compile.
      * @return A shared pointer reference to the front end context.
      */
-    std::shared_ptr<FrontendContext>&
-    compile(const std::shared_ptr<CodeFile>& file);
+    void compile(
+        const std::shared_ptr<CodeFile>& file,
+        std::shared_ptr<FrontendContext>& context
+    );
 
     /**
      * @brief Sets whether the code generator should use panic recovery.
@@ -72,15 +66,6 @@ public:
      * @param value True to enable IR printing, false to disable it.
      */
     void set_ir_printing_enabled(bool value) { ir_printing_enabled = value; }
-
-    /**
-     * @brief Resets the front end to its initial state.
-     *
-     * This will clear the AST and symbol tree, eliminating all statements and
-     * symbols.
-     * Useful for REPLs to clear the current state.
-     */
-    void reset() { context->initialize(compile_mode); }
 };
 
 } // namespace nico
