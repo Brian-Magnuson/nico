@@ -39,10 +39,10 @@ void run_mir_test(
 ) {
     nico::MIRValue::reset_counters();
     nico::BasicBlock::reset_counters();
-    auto context = nico::FrontendContext::create();
-
     auto file = nico::make_test_code_file(source);
-    nico::Lexer::scan(context, file);
+    auto context = nico::FrontendContext::create(file);
+
+    nico::Lexer::scan(context);
     nico::Parser::parse(context);
     nico::GlobalChecker::check(context);
     nico::LocalChecker::check(context);

@@ -36,6 +36,8 @@ public:
     VariantStatus status = Status::Ok();
     // The compile mode for this front end.
     CompileMode compile_mode = CompileMode::None;
+    // The file being compiled.
+    std::shared_ptr<CodeFile> file;
     // The tokens scanned from the last input.
     std::vector<std::shared_ptr<Token>> scanned_tokens;
     // The AST containing all statements processed so far.
@@ -65,10 +67,20 @@ public:
      * `CompileMode::None`.
      * @return A shared pointer to the newly created front end context.
      */
-    static std::shared_ptr<FrontendContext>
-    create(CompileMode compile_mode = CompileMode::None) {
+    static std::shared_ptr<FrontendContext> create(
+        std::shared_ptr<CodeFile> file,
+        CompileMode compile_mode = CompileMode::None
+    ) {
         auto context = std::make_shared<FrontendContext>(Private());
+        context->file = file;
+
         context->initialize(compile_mode);
+
+        std::string module_name = string_to_identifier(
+            std::filesystem::path(file->path_string).stem().string()
+        );
+        context->mod_ctx.initialize(module_name);
+        context->set_module_name(module_name);
         return context;
     }
 

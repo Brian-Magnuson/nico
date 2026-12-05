@@ -160,9 +160,10 @@ void REPL::run_repl() {
 
         // Compile the CodeFile.
         if (!reusable_context.has_value()) {
-            reusable_context = FrontendContext::create(CompileMode::REPL);
+            reusable_context =
+                FrontendContext::create(code_file, CompileMode::REPL);
         }
-        frontend.compile(code_file, reusable_context.value());
+        frontend.compile(reusable_context.value());
 
         if (IS_VARIANT(reusable_context.value()->status, Status::Ok)) {
             // If the input compiled successfully, add the module to the JIT and

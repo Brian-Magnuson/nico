@@ -884,16 +884,12 @@ void Lexer::run_scan(std::shared_ptr<FrontendContext>& context) {
     }
 }
 
-void Lexer::scan(
-    std::shared_ptr<FrontendContext>& context,
-    const std::shared_ptr<CodeFile>& file,
-    bool repl_mode
-) {
+void Lexer::scan(std::shared_ptr<FrontendContext>& context, bool repl_mode) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");
     }
 
-    Lexer lexer(file, repl_mode);
+    Lexer lexer(context->file, repl_mode);
     lexer.run_scan(context);
 }
 

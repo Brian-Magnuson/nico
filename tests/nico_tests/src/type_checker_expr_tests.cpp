@@ -41,9 +41,9 @@ void run_checker_expr_test(
     nico::Diagnostics::inst().set_printing_enabled(printing_enabled);
 
     auto& errors = nico::Diagnostics::inst().get_errors();
-    auto context = nico::FrontendContext::create();
     auto file = nico::make_test_code_file(src_code);
-    nico::Lexer::scan(context, file);
+    auto context = nico::FrontendContext::create(file);
+    nico::Lexer::scan(context);
     nico::Parser::parse(context);
     nico::GlobalChecker::check(context);
     if (errors.empty())

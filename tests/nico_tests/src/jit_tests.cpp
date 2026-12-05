@@ -83,8 +83,8 @@ void run_jit_test(
 
     frontend.set_ir_printing_enabled(options.print_ir);
 
-    auto context = nico::FrontendContext::create(nico::CompileMode::JIT);
-    frontend.compile(file, context);
+    auto context = nico::FrontendContext::create(file, nico::CompileMode::JIT);
+    frontend.compile(context);
     REQUIRE(IS_VARIANT(context->status, nico::Status::Ok));
 
     if (options.print_symbol_tree) {

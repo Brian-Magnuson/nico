@@ -303,11 +303,8 @@ public:
      * @param repl_mode Whether or not the lexer is in REPL mode. Default is
      * false.
      */
-    static void scan(
-        std::shared_ptr<FrontendContext>& context,
-        const std::shared_ptr<CodeFile>& file,
-        bool repl_mode = false
-    );
+    static void
+    scan(std::shared_ptr<FrontendContext>& context, bool repl_mode = false);
 };
 
 } // namespace nico

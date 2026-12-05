@@ -28,8 +28,9 @@ void compile_and_output(
     }
 
     Frontend frontend;
-    auto context = FrontendContext::create(CompileMode::AOT);
-    frontend.compile(code_file_opt.value(), context);
+    auto context =
+        FrontendContext::create(code_file_opt.value(), CompileMode::AOT);
+    frontend.compile(context);
     if (!IS_VARIANT(context->status, Status::Ok)) {
         std::cerr << "Compilation failed; exiting...";
         std::exit(1);

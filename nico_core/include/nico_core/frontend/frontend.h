@@ -7,7 +7,6 @@
 #include <llvm/IR/Module.h>
 
 #include "nico_core/frontend/utils/frontend_context.h"
-#include "nico_core/shared/code_file.h"
 
 namespace nico {
 
@@ -34,10 +33,7 @@ public:
      * @param file The code file to compile.
      * @return A shared pointer reference to the front end context.
      */
-    void compile(
-        const std::shared_ptr<CodeFile>& file,
-        std::shared_ptr<FrontendContext>& context
-    );
+    void compile(std::shared_ptr<FrontendContext>& context);
 
     /**
      * @brief Sets whether the code generator should use panic recovery.
