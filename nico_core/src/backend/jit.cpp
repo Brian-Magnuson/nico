@@ -2,6 +2,7 @@
 
 #include <llvm/Support/InitLLVM.h>
 #include <llvm/Support/TargetSelect.h>
+#include <llvm/TargetParser/Host.h>
 
 #include "nico_rt/functions.h"
 

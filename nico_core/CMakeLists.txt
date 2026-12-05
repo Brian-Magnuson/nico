@@ -47,6 +47,7 @@ set(DRIVER_SRC
 set(SHARED_SRC
     src/shared/diagnostics.cpp
     src/shared/utils.cpp
+    src/shared/target_utils.cpp
 )
 
 # Core source files

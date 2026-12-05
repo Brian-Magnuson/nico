@@ -8,15 +8,11 @@
 
 #include <llvm/IR/LLVMContext.h>
 #include <llvm/IR/Module.h>
-#include <llvm/MC/TargetRegistry.h>
 #include <llvm/Support/FileSystem.h>
-#include <llvm/Support/TargetSelect.h>
 #include <llvm/Target/TargetMachine.h>
-#include <llvm/Target/TargetOptions.h>
-#include <llvm/TargetParser/Host.h>
 
-#include "nico_core/shared/diagnostics.h"
-#include "nico_core/shared/error_code.h"
+#include "nico_core/shared/target_utils.h"
+#include "nico_core/shared/utils.h"
 
 namespace nico {
 
@@ -84,40 +80,16 @@ public:
             *llvm_context
         );
 
-        auto target_triple = llvm::sys::getDefaultTargetTriple();
-        llvm::InitializeNativeTarget();
-        llvm::InitializeNativeTargetAsmParser();
-        llvm::InitializeNativeTargetAsmPrinter();
-
-        std::string error;
-        auto target = llvm::TargetRegistry::lookupTarget(target_triple, error);
-        if (!target) {
-            Diagnostics::inst().emit_error(
-                Err::CannotLookupTarget,
-                "Failed to lookup target: " + error
-            );
+        std::optional<std::unique_ptr<llvm::TargetMachine>> target_machine_opt =
+            target_utils::create_target_machine();
+        if (!target_machine_opt.has_value()) {
+            // Error is already reported in create_target_machine, so we just
+            // return.
             return;
         }
-
-        auto cpu = "generic";
-        auto features = "";
-        llvm::TargetOptions options;
-        target_machine =
-            std::unique_ptr<llvm::TargetMachine>(target->createTargetMachine(
-                target_triple,
-                cpu,
-                features,
-                options,
-                llvm::Reloc::PIC_
-            ));
-
-        if (!target_machine) {
-            Diagnostics::inst().emit_error(
-                Err::CannotCreateTargetMachine,
-                "Failed to create target machine for triple: " + target_triple
-            );
-            return;
-        }
+        target_machine = std::move(target_machine_opt.value());
+        // TODO: Change IRModuleContext to accept a target machine in the
+        // constructor, so we don't have to create it here.
 
         ir_module->setDataLayout(target_machine->createDataLayout());
     }
