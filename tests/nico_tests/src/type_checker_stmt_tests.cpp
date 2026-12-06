@@ -61,7 +61,6 @@ void run_checker_stmt_test(
         CHECK(errors.empty());
     }
 
-    context->initialize();
     nico::Diagnostics::inst().reset();
 }
 

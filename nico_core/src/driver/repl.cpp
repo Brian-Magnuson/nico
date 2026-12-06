@@ -163,6 +163,9 @@ void REPL::run_repl() {
             reusable_context =
                 FrontendContext::create(code_file, CompileMode::REPL);
         }
+        else {
+            reusable_context.value()->set_code_file(code_file);
+        }
         frontend.compile(reusable_context.value());
 
         if (IS_VARIANT(reusable_context.value()->status, Status::Ok)) {

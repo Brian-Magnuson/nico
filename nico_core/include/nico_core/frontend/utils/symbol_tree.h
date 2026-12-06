@@ -32,6 +32,10 @@ class SymbolTree {
     // This is used to access the IR module context when installing
     // context-dependent types.
     std::weak_ptr<FrontendContext> context;
+    // TODO: We shouldn't need the a back reference because we shouldn't need
+    // the IR module context. Use target_utils::create_target_machine to get the
+    // data layout for the context-dependent types instead of using the IR
+    // module context.
 
     /**
      * @brief Installs primitive types into the root scope of the symbol tree.

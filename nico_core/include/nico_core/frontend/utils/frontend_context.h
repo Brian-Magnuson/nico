@@ -38,6 +38,8 @@ public:
     CompileMode compile_mode = CompileMode::None;
     // The file being compiled.
     std::shared_ptr<CodeFile> file;
+    // The name of the Nico module.
+    std::string module_name;
     // The tokens scanned from the last input.
     std::vector<std::shared_ptr<Token>> scanned_tokens;
     // The AST containing all statements processed so far.
@@ -49,8 +51,6 @@ public:
     size_t stmts_processed = 0;
     // The symbol tree used for type checking.
     std::shared_ptr<SymbolTree> symbol_tree;
-    // The name of the Nico module.
-    std::string module_name;
     // The LLVM module and context used for code generation.
     IRModuleContext mod_ctx;
     // The name of the main function generated in the module.
@@ -63,6 +63,7 @@ public:
     /**
      * @brief Creates a new front end context.
      *
+     * @param file The file to compile.
      * @param compile_mode The compile mode to use for the context. Default is
      * `CompileMode::None`.
      * @return A shared pointer to the newly created front end context.
@@ -72,43 +73,41 @@ public:
         CompileMode compile_mode = CompileMode::None
     ) {
         auto context = std::make_shared<FrontendContext>(Private());
+        context->status = Status::Ok();
+        context->compile_mode = compile_mode;
         context->file = file;
-
-        context->initialize(compile_mode);
-
-        std::string module_name = string_to_identifier(
+        context->module_name = string_to_identifier(
             std::filesystem::path(file->path_string).stem().string()
         );
-        context->mod_ctx.initialize(module_name);
-        context->set_module_name(module_name);
+        context->scanned_tokens.clear();
+        context->stmts.clear();
+        context->mir_module = MIRModule::create();
+        context->stmts_processed = 0;
+        context->mod_ctx.initialize(context->module_name);
+        context->symbol_tree =
+            std::make_shared<SymbolTree>(context->shared_from_this());
+
+        context->main_fn_name =
+            (compile_modes::uses_jit(compile_mode) ? "$" : "") +
+            std::string(nico::config::default_main_fn_name);
+
+        context->script_fn_name = nico::config::default_script_fn_name;
+
         return context;
     }
 
     /**
-     * @brief Initialize the front end context with a new LLVM context and
-     * module.
+     * @brief Sets the code file for the frontend context.
      *
-     * Can also be used to reset the context to its initial state.
-     *
-     * @param compile_mode The compile mode to use for the context. Default is
-     * `CompileMode::None`.
+     * @param file The new code file to use.
      */
-    void initialize(CompileMode compile_mode = CompileMode::None) {
-        status = Status::Ok();
-        this->compile_mode = compile_mode;
-        scanned_tokens.clear();
-        stmts.clear();
-        mir_module = MIRModule::create();
-        module_name = std::string(nico::config::default_module_name);
-        // TODO: Use a better way to initialize the module name.
-        stmts_processed = 0;
-        mod_ctx.initialize(module_name);
-        symbol_tree = std::make_shared<SymbolTree>(shared_from_this());
+    void set_code_file(std::shared_ptr<CodeFile> file) {
+        this->file = file;
+        std::string module_name = string_to_identifier(
+            std::filesystem::path(file->path_string).stem().string()
 
-        main_fn_name = (compile_modes::uses_jit(compile_mode) ? "$" : "") +
-                       std::string(nico::config::default_main_fn_name);
-
-        script_fn_name = nico::config::default_script_fn_name;
+        );
+        set_module_name(module_name);
     }
 
     /**

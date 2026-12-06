@@ -26,7 +26,6 @@ void run_lexer_test(
     nico::Lexer::scan(context);
     CHECK(extract_token_types(context->scanned_tokens) == expected);
 
-    context->initialize();
     nico::Diagnostics::inst().reset();
 }
 
@@ -53,7 +52,6 @@ void run_lexer_error_test(
     REQUIRE(errors.size() >= 1);
     CHECK(errors.at(0) == expected_error);
 
-    context->initialize();
     nico::Diagnostics::inst().reset();
 }
 

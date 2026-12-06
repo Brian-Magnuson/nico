@@ -22,15 +22,15 @@ class Frontend {
 
 public:
     /**
-     * @brief Compiles the given code file.
+     * @brief Compiles the code file in the given front end context.
      *
      * This function will scan, parse, type check, and generate LLVM IR for the
-     * provided code file. The front end context will be updated accordingly.
+     * provided context.
      *
      * If compilation is successful, the context status will be `OK`, and the
      * context will contain the generated LLVM module and context.
      *
-     * @param file The code file to compile.
+     * @param context The front end context to compile.
      * @return A shared pointer reference to the front end context.
      */
     void compile(std::shared_ptr<FrontendContext>& context);

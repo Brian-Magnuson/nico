@@ -294,12 +294,12 @@ class Lexer {
 
 public:
     /**
-     * @brief Scans the input file, adding the tokens to the provided context.
+     * @brief Scans the file in the provided context and adds the tokens to the
+     * context.
      *
      * If the context is in an error state, this function will abort.
      *
      * @param context The context to add the tokens to.
-     * @param file The file to scan.
      * @param repl_mode Whether or not the lexer is in REPL mode. Default is
      * false.
      */

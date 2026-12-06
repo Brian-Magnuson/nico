@@ -61,7 +61,6 @@ void run_mir_test(
         nico::remove_empty_lines(options.expected_output)
     );
 
-    context->initialize();
     nico::Diagnostics::inst().reset();
 }
 

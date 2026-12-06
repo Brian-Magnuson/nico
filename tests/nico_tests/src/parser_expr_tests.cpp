@@ -30,7 +30,6 @@ void run_parser_expr_test(
     nico::AstPrinter printer;
     CHECK(printer.stmts_to_strings(context->stmts) == expected);
 
-    context->initialize();
     nico::Diagnostics::inst().reset();
 }
 
@@ -59,7 +58,6 @@ void run_parser_expr_error_test(
     REQUIRE(errors.size() >= 1);
     CHECK(errors.at(0) == expected_error);
 
-    context->initialize();
     nico::Diagnostics::inst().reset();
 }
 
