@@ -72,11 +72,8 @@ public:
      * This function will modify the AST to add type information to the nodes.
      *
      * @param context The front end context containing the AST to type check.
-     * @param repl_mode Whether or not the checker is running in REPL mode.
-     * Defaults to false.
      */
-    static void
-    check(std::shared_ptr<FrontendContext>& context, bool repl_mode = false);
+    static void check(std::shared_ptr<FrontendContext>& context);
 };
 
 } // namespace nico

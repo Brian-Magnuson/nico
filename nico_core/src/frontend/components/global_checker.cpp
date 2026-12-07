@@ -1,8 +1,10 @@
 #include "nico_core/frontend/components/global_checker.h"
 
+#include "nico_core/shared/compile_mode.h"
 #include "nico_core/shared/diagnostics.h"
 #include "nico_core/shared/dictionary.h"
 #include "nico_core/shared/status.h"
+#include "nico_core/shared/utils.h"
 
 namespace nico {
 
@@ -436,14 +438,15 @@ void GlobalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     }
 }
 
-void GlobalChecker::check(
-    std::shared_ptr<FrontendContext>& context, bool repl_mode
-) {
+void GlobalChecker::check(std::shared_ptr<FrontendContext>& context) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");
     }
 
-    GlobalChecker checker(context->symbol_tree, repl_mode);
+    GlobalChecker checker(
+        context->symbol_tree,
+        context->compile_mode == CompileMode::REPL
+    );
     checker.run_check(context);
 }
 

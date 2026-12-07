@@ -62,8 +62,12 @@ class GlobalChecker : public Stmt::Visitor {
     void run_check(std::shared_ptr<FrontendContext>& context);
 
 public:
-    static void
-    check(std::shared_ptr<FrontendContext>& context, bool repl_mode = false);
+    /**
+     * @brief Type checks the given context at the global level.
+     *
+     * @param context The front end context containing the AST to type check.
+     */
+    static void check(std::shared_ptr<FrontendContext>& context);
 };
 
 } // namespace nico

@@ -3,6 +3,7 @@
 #include <charconv>
 #include <string>
 
+#include "nico_core/shared/compile_mode.h"
 #include "nico_core/shared/diagnostics.h"
 #include "nico_core/shared/error_code.h"
 #include "nico_core/shared/status.h"
@@ -884,12 +885,12 @@ void Lexer::run_scan(std::shared_ptr<FrontendContext>& context) {
     }
 }
 
-void Lexer::scan(std::shared_ptr<FrontendContext>& context, bool repl_mode) {
+void Lexer::scan(std::shared_ptr<FrontendContext>& context) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");
     }
 
-    Lexer lexer(context->file, repl_mode);
+    Lexer lexer(context->file, context->compile_mode == CompileMode::REPL);
     lexer.run_scan(context);
 }
 

@@ -717,11 +717,8 @@ public:
      * Upon success, the parsed AST will be appended to the context's AST.
      *
      * @param context The context containing the tokens to parse.
-     * @param repl_mode Whether the parser is running in REPL mode. Defaults to
-     * false.
      */
-    static void
-    parse(std::shared_ptr<FrontendContext>& context, bool repl_mode = false);
+    static void parse(std::shared_ptr<FrontendContext>& context);
 };
 
 } // namespace nico

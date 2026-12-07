@@ -10,27 +10,23 @@
 namespace nico {
 
 void Frontend::compile(std::shared_ptr<FrontendContext>& context) {
-    bool repl_mode = context->compile_mode == CompileMode::REPL;
-    // TODO: We shouldn't need to pass repl_mode to these functions if it can be
-    // determined from the context. Refactor later.
-
-    Lexer::scan(context, repl_mode);
+    Lexer::scan(context);
     if (!IS_VARIANT(context->status, Status::Ok))
         return;
 
-    Parser::parse(context, repl_mode);
+    Parser::parse(context);
     if (!IS_VARIANT(context->status, Status::Ok))
         return;
 
-    GlobalChecker::check(context, repl_mode);
+    GlobalChecker::check(context);
     if (!IS_VARIANT(context->status, Status::Ok))
         return;
 
-    LocalChecker::check(context, repl_mode);
+    LocalChecker::check(context);
     if (!IS_VARIANT(context->status, Status::Ok))
         return;
 
-    if (repl_mode) {
+    if (context->compile_mode == CompileMode::REPL) {
         CodeGenerator::generate_repl_ir(context, ir_printing_enabled);
     }
     else {

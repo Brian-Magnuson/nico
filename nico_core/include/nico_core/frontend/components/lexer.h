@@ -300,11 +300,8 @@ public:
      * If the context is in an error state, this function will abort.
      *
      * @param context The context to add the tokens to.
-     * @param repl_mode Whether or not the lexer is in REPL mode. Default is
-     * false.
      */
-    static void
-    scan(std::shared_ptr<FrontendContext>& context, bool repl_mode = false);
+    static void scan(std::shared_ptr<FrontendContext>& context);
 };
 
 } // namespace nico

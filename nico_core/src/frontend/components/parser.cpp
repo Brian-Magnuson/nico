@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstdint>
 
+#include "nico_core/shared/compile_mode.h"
 #include "nico_core/shared/diagnostics.h"
 #include "nico_core/shared/utils.h"
 
@@ -2391,12 +2392,15 @@ void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
     }
 }
 
-void Parser::parse(std::shared_ptr<FrontendContext>& context, bool repl_mode) {
+void Parser::parse(std::shared_ptr<FrontendContext>& context) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");
     }
 
-    Parser parser(std::move(context->scanned_tokens), repl_mode);
+    Parser parser(
+        std::move(context->scanned_tokens),
+        context->compile_mode == CompileMode::REPL
+    );
     context->scanned_tokens = {};
     parser.run_parse(context);
 }

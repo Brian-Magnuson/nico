@@ -1,5 +1,6 @@
 #include "nico_core/frontend/components/local_checker.h"
 
+#include "nico_core/shared/compile_mode.h"
 #include "nico_core/shared/diagnostics.h"
 #include "nico_core/shared/error_code.h"
 #include "nico_core/shared/status.h"
@@ -500,14 +501,15 @@ void LocalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     }
 }
 
-void LocalChecker::check(
-    std::shared_ptr<FrontendContext>& context, bool repl_mode
-) {
+void LocalChecker::check(std::shared_ptr<FrontendContext>& context) {
     if (IS_VARIANT(context->status, Status::Error)) {
         panic("Context is in an error state.");
     }
 
-    LocalChecker checker(context->symbol_tree, repl_mode);
+    LocalChecker checker(
+        context->symbol_tree,
+        context->compile_mode == CompileMode::REPL
+    );
     checker.run_check(context);
 }
 
