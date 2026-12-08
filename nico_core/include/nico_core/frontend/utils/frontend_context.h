@@ -3,10 +3,12 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <llvm/IR/LLVMContext.h>
 #include <llvm/IR/Module.h>
+#include <llvm/Target/TargetMachine.h>
 
 #include "nico_core/frontend/utils/mir.h"
 #include "nico_core/frontend/utils/nodes.h"
@@ -15,6 +17,7 @@
 #include "nico_core/shared/config.h"
 #include "nico_core/shared/ir_module_context.h"
 #include "nico_core/shared/status.h"
+#include "nico_core/shared/target_utils.h"
 #include "nico_core/shared/token.h"
 
 namespace nico {
@@ -40,6 +43,10 @@ public:
     std::shared_ptr<CodeFile> file;
     // The name of the Nico module.
     std::string module_name;
+    // The name of the main function generated in the module.
+    std::string main_fn_name;
+    // The name to use for script functions generated in the module.
+    std::string script_fn_name;
     // The tokens scanned from the last input.
     std::vector<std::shared_ptr<Token>> scanned_tokens;
     // The AST containing all statements processed so far.
@@ -53,10 +60,6 @@ public:
     std::shared_ptr<SymbolTree> symbol_tree;
     // The LLVM module and context used for code generation.
     IRModuleContext mod_ctx;
-    // The name of the main function generated in the module.
-    std::string main_fn_name;
-    // The name to use for script functions generated in the module.
-    std::string script_fn_name;
 
     FrontendContext(Private) {}
 
@@ -79,19 +82,31 @@ public:
         context->module_name = string_to_identifier(
             std::filesystem::path(file->path_string).stem().string()
         );
-        context->scanned_tokens.clear();
-        context->stmts.clear();
-        context->mir_module = MIRModule::create();
-        context->stmts_processed = 0;
-        context->mod_ctx.initialize(context->module_name);
-        context->symbol_tree =
-            std::make_shared<SymbolTree>(context->shared_from_this());
-
         context->main_fn_name =
             (compile_modes::uses_jit(compile_mode) ? "$" : "") +
             std::string(nico::config::default_main_fn_name);
 
         context->script_fn_name = nico::config::default_script_fn_name;
+        context->scanned_tokens.clear();
+        context->stmts.clear();
+        context->mir_module = MIRModule::create();
+        context->stmts_processed = 0;
+
+        std::unique_ptr<llvm::TargetMachine> target_machine =
+            target_utils::create_target_machine().value_or(nullptr);
+        if (!target_machine) {
+            // Error is already emitted to diagnostics.
+            context->status = Status::Error();
+            return context;
+        }
+
+        llvm::DataLayout data_layout = target_machine->createDataLayout();
+        context->symbol_tree = std::make_shared<SymbolTree>(data_layout);
+
+        context->mod_ctx.initialize(
+            context->module_name,
+            std::move(target_machine)
+        );
 
         return context;
     }

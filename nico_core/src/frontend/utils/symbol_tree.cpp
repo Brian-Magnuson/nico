@@ -2,10 +2,8 @@
 
 #include <vector>
 
-#include "nico_core/frontend/utils/frontend_context.h"
 #include "nico_core/frontend/utils/type_node.h"
 #include "nico_core/shared/diagnostics.h"
-#include "nico_core/shared/ir_module_context.h"
 #include "nico_core/shared/sets.h"
 #include "nico_core/shared/utils.h"
 
@@ -89,25 +87,29 @@ void SymbolTree::install_primitive_types() {
     modified = true;
 }
 
-void SymbolTree::install_context_dependent_types() {
+void SymbolTree::install_context_dependent_types(
+    const llvm::DataLayout& data_layout
+) {
     modified = true;
-
-    // We use two statements here instead of one because clang tidy will
-    // complain about us not using the frontend context header even though we
-    // actually need it.
-    std::shared_ptr<FrontendContext> context = this->context.lock();
-    IRModuleContext& mod_ctx = context->mod_ctx;
 
     std::vector<std::shared_ptr<Node::PrimitiveType>> context_dependent_types =
         {Node::PrimitiveType::create(
              reserved_scope,
              "isized",
-             std::make_shared<Type::Int>(true, mod_ctx.get_ptr_width(), true)
+             std::make_shared<Type::Int>(
+                 true,
+                 data_layout.getPointerSizeInBits(),
+                 true
+             )
          ),
          Node::PrimitiveType::create(
              reserved_scope,
              "usized",
-             std::make_shared<Type::Int>(false, mod_ctx.get_ptr_width(), true)
+             std::make_shared<Type::Int>(
+                 false,
+                 data_layout.getPointerSizeInBits(),
+                 true
+             )
          )};
     for (auto& ctype : context_dependent_types) {
         reserved_scope->children[ctype->short_name] = ctype;
@@ -165,7 +167,7 @@ bool SymbolTree::try_resolve_name_downward_from_scope(
     }
 }
 
-void SymbolTree::initialize() {
+void SymbolTree::initialize(const llvm::DataLayout& data_layout) {
     root_scope = Node::RootScope::create();
     root_scope->symbol = "";
     current_scope = root_scope;
@@ -175,7 +177,7 @@ void SymbolTree::initialize() {
     modified = false;
 
     install_primitive_types();
-    install_context_dependent_types();
+    install_context_dependent_types(data_layout);
 }
 
 bool SymbolTree::register_symbol(

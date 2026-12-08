@@ -1,17 +1,16 @@
 #ifndef NICO_CORE_IR_MODULE_CONTEXT_H
 #define NICO_CORE_IR_MODULE_CONTEXT_H
 
-#include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
 
+#include <llvm/IR/DataLayout.h>
 #include <llvm/IR/LLVMContext.h>
 #include <llvm/IR/Module.h>
 #include <llvm/Support/FileSystem.h>
 #include <llvm/Target/TargetMachine.h>
 
-#include "nico_core/shared/target_utils.h"
 #include "nico_core/shared/utils.h"
 
 namespace nico {
@@ -68,8 +67,13 @@ public:
      * @brief Initialize an IRModuleContext with a new LLVM context and module.
      *
      * @param module_name The name of the module.
+     * @param target_machine (Requires move) The target machine for code
+     * generation.
      */
-    void initialize(std::string_view module_name) {
+    void initialize(
+        std::string_view module_name,
+        std::unique_ptr<llvm::TargetMachine>&& target_machine
+    ) {
         // The module must be destroyed before the context, so we set it to
         // nullptr first to ensure the correct destruction order in case of an
         // exception.
@@ -79,19 +83,9 @@ public:
             std::string(module_name),
             *llvm_context
         );
+        this->target_machine = std::move(target_machine);
 
-        std::optional<std::unique_ptr<llvm::TargetMachine>> target_machine_opt =
-            target_utils::create_target_machine();
-        if (!target_machine_opt.has_value()) {
-            // Error is already reported in create_target_machine, so we just
-            // return.
-            return;
-        }
-        target_machine = std::move(target_machine_opt.value());
-        // TODO: Change IRModuleContext to accept a target machine in the
-        // constructor, so we don't have to create it here.
-
-        ir_module->setDataLayout(target_machine->createDataLayout());
+        ir_module->setDataLayout(this->target_machine->createDataLayout());
     }
 
     /**
@@ -104,22 +98,6 @@ public:
             panic("IRModuleContext is not initialized.");
         }
         ir_module->setModuleIdentifier(std::string(module_name));
-    }
-
-    /**
-     * @brief Get the width of a pointer in bits based on the data layout of the
-     * IR module.
-     *
-     * @return The width of a pointer in bits.
-     *
-     * @warning This method assumes that the IR module has been initialized. If
-     * the IR module is not initialized, this method will panic.
-     */
-    uint8_t get_ptr_width() const {
-        if (ir_module == nullptr) {
-            panic("IRModuleContext is not initialized.");
-        }
-        return ir_module->getDataLayout().getPointerSizeInBits();
     }
 };
 

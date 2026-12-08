@@ -8,6 +8,8 @@
 #include <unordered_set>
 #include <vector>
 
+#include <llvm/IR/DataLayout.h>
+
 #include "nico_core/frontend/utils/ast_node.h"
 #include "nico_core/frontend/utils/symbol_node.h"
 
@@ -28,14 +30,6 @@ class SymbolTree {
     // Whether or not the symbol tree has been modified since this flag was
     // cleared or the tree was created/reset.
     bool modified = false;
-    // A back-reference to the front end context that owns this symbol tree.
-    // This is used to access the IR module context when installing
-    // context-dependent types.
-    std::weak_ptr<FrontendContext> context;
-    // TODO: We shouldn't need the a back reference because we shouldn't need
-    // the IR module context. Use target_utils::create_target_machine to get the
-    // data layout for the context-dependent types instead of using the IR
-    // module context.
 
     /**
      * @brief Installs primitive types into the root scope of the symbol tree.
@@ -48,8 +42,11 @@ class SymbolTree {
      *
      * Context-dependent types are types that depend on the IR module context,
      * such as pointer-sized integer types (`intptr` and `uintptr`).
+     *
+     * @param data_layout The data layout of the target machine, used to
+     * determine the size of context-dependent types.
      */
-    void install_context_dependent_types();
+    void install_context_dependent_types(const llvm::DataLayout& data_layout);
 
     /**
      * @brief Attempts to fully resolve a name starting from a given scope and
@@ -98,11 +95,11 @@ public:
     /**
      * @brief Constructs a symbol tree with a root scope and installs primitive
      * types.
+     *
+     * @param data_layout The data layout of the target machine, used for
+     * context-dependent types.
      */
-    SymbolTree(std::shared_ptr<FrontendContext> context)
-        : context(context) {
-        initialize();
-    }
+    SymbolTree(const llvm::DataLayout& data_layout) { initialize(data_layout); }
 
     ~SymbolTree() { nico::Node::LocalScope::reset_counters(); }
 
@@ -116,8 +113,11 @@ public:
      *
      * This function should be called before starting a new type-checking pass
      * or when reinitializing the symbol tree.
+     *
+     * @param data_layout The data layout of the target machine, used for
+     * context-dependent types.
      */
-    void initialize();
+    void initialize(const llvm::DataLayout& data_layout);
 
     /**
      * @brief Checks if the symbol tree has been modified since the last
