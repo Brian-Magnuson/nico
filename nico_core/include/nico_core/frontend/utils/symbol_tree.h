@@ -182,12 +182,13 @@ public:
      * returns nullopt.
      *
      * @param short_name The short name of the module.
+     * @param location The location in the source code where this module is
+     * introduced.
      * @return std::optional<std::shared_ptr<Node::Module>> The newly created
      * module node if successful, or nullopt if not.
      */
     std::optional<std::shared_ptr<Node::Module>>
-    add_module(std::string_view short_name);
-    // TODO: See if we can allow modules to support locations.
+    add_module(std::string_view short_name, const Location& location);
 
     /**
      * @brief Adds a new namespace to the symbol tree, then enters the namespace

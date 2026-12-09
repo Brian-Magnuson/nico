@@ -160,24 +160,31 @@ public:
  * A module name may consist of multiple name parts with each part having its
  * own node in the symbol tree.
  */
-class Node::Module : public virtual Node::IGlobalScope {
+class Node::Module : public virtual Node::IGlobalScope,
+                     public virtual Node::ILocatable {
 public:
     virtual ~Module() = default;
 
-    Module(Private)
+    Module(Private, const Location& location)
         : Node(Private()),
           Node::IScope(Private()),
-          Node::IGlobalScope(Private()) {}
+          Node::IGlobalScope(Private()),
+          Node::ILocatable(Private(), location) {}
 
     /**
      * @brief Creates a new module node.
      *
      * @param short_name The short name of the module. Defaults to an empty
      * string.
+     * @param location The location in the source code where this module is
+     * introduced.
      * @return A shared pointer to the newly created module node.
      */
-    static std::shared_ptr<Module>
-    create(std::shared_ptr<Node::IScope> parent, std::string_view short_name);
+    static std::shared_ptr<Module> create(
+        std::shared_ptr<Node::IScope> parent,
+        std::string_view short_name,
+        const Location& location
+    );
 
     virtual std::string to_string() const override {
         return "MODULE \"" + symbol + "\"";

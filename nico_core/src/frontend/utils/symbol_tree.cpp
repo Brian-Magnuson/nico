@@ -266,8 +266,8 @@ bool SymbolTree::is_name_reserved(const std::string& name) const {
 }
 
 std::optional<std::shared_ptr<Node::Module>>
-SymbolTree::add_module(std::string_view short_name) {
-    auto new_node = Node::Module::create(current_scope, short_name);
+SymbolTree::add_module(std::string_view short_name, const Location& location) {
+    auto new_node = Node::Module::create(current_scope, short_name, location);
     auto ok = current_scope->add_child(*this, new_node);
     if (!ok) {
         return std::nullopt;
