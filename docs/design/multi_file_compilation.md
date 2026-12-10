@@ -706,7 +706,7 @@ Thus, the script function will only have its symbol registered.
 Thus, one could consider the script function to be a reserved symbol.
 
 
-## Module names and declarations
+## Module names
 
 As mentioned previously, modules in an unstructured project will have a default module name that is derived from the file name of the source file.
 For example, the module name for `math.nico` would be `math`, and the module name for `geometry.nico` would be `geometry`.
@@ -735,6 +735,19 @@ Here are some examples:
 
 If the transformed module name collides with an existing module name, we issue a compiler error.
 
+
+## Explicit module naming
+
+If module names can be implicitly derived from file names, we should provide a way for users to explicitly specify module names for their source files.
+This keeps our language flexible and allows users to organize their code in a way that makes sense for their project.
+
+There are different ways we can do this in our project.
+We will discuss two approaches here:
+1. Use a file-level modifier to specify the module name.
+2. Use a module declaration to specify the module name.
+
+### Module declarations
+
 A **module declaration** is a declaration that specifies the module name for a source file.
 It is a top-level declaration that must appear at the very beginning of a source file, before any other declarations, including import statements.
 The syntax for a module declaration is as follows:
@@ -745,6 +758,47 @@ module name1::name2::...::nameN
 Declarations usually accept an *identifier* and do not allow names with multiple parts.
 Module declarations are the exception.
 We allow names with multiple parts, separated by `::`, to allow for hierarchical module names.
+
+Pros:
+- Module declarations are easier to read and write than file-level modifiers, since they are more similar to other declarations in the language.
+- Module declarations get their own AST node, making it easier to process across all stages of the compiler.
+- If moudle declarations get their own AST node, they also get their own parser function, making them easier to parse.
+- Module declarations work great when explicit module naming is encouraged, since they are more similar to other declarations in the language.
+
+Cons:
+- Setting the module name should ideally be done before type checking, i.e., in the parser; it is unusual for the semantics of a declaration to be handled in the parser.
+- If module semantics are handled in the type checker, then we need to enforce that module declarations appear at the very beginning of a source file, which can be tricky to implement.
+- If module declarations get their own AST node, they also get their own visit functions across all stages of the compiler, most of which will be no-ops, since module declarations are only relevant to the symbol tree and the global checker.
+
+
+### Module file-level modifiers
+
+File-level modifiers are a way to provide metadata that applies to the entire source file.
+Since modules are a unit of code defined in a single source file, it makes sense to use a file-level modifier to specify the module name for that file.
+The syntax for a module file-level modifier could be as follows:
+```
+!#[module(name1::name2::...::nameN)]
+```
+
+Here is an example alongside code:
+```
+!#[module(math::geometry)]
+
+func distance(a: Point, b: Point) -> f64 => {
+    // ... some code
+}
+```
+
+Pros:
+- File-level modifiers are processed before type checking, so we can set the module name before semantic analysis.
+- The restrictions on where file-level modifiers can appear can be handled separately and arguably more easily than statements.
+- There is no need for an AST node, making their implementation simpler and easier to maintain. No other compiler stage needs to know about file-level modifiers.
+
+Cons:
+- File-level modifiers are less familiar to users than module declarations, since they are not as similar to other declarations in the language. They also use symbols that may be less readable.
+- The required syntax for the module modifier arguments must be handled separately from the rest of the parser, which can make the implementation more complex.
+
+------
 
 Because module names can have multiple parts, our symbol generation scheme will need to be updated to ensure that module names don't result in collisions with namespaces or other symbols.
 Symbols will now have the a `:::` between the module name and the declaration name.
@@ -762,8 +816,7 @@ namespace d {
 }
 ```
 
-Symbols can indded become very long, but this ensures they remain as unique as possible.
-
+Symbols can indeed become very long, but this ensures they remain as unique as possible.
 
 ## The start file
 
