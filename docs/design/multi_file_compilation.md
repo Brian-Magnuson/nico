@@ -743,8 +743,9 @@ This keeps our language flexible and allows users to organize their code in a wa
 
 There are different ways we can do this in our project.
 We will discuss two approaches here:
-1. Use a file-level modifier to specify the module name.
-2. Use a module declaration to specify the module name.
+1. Use a module declaration to specify the module name.
+2. Use a file-level modifier to specify the module name.
+3. Make modules a kind of "pseudo-statement" that are parsed like statements but don't actually appear in the AST.
 
 ### Module declarations
 
@@ -764,6 +765,7 @@ Pros:
 - Module declarations get their own AST node, making it easier to process across all stages of the compiler.
 - If moudle declarations get their own AST node, they also get their own parser function, making them easier to parse.
 - Module declarations work great when explicit module naming is encouraged, since they are more similar to other declarations in the language.
+- Because modules are statements, they can be modified with modifiers, though module modifiers would be similar to file-level modifiers, since they would apply to the entire source file.
 
 Cons:
 - Setting the module name should ideally be done before type checking, i.e., in the parser; it is unusual for the semantics of a declaration to be handled in the parser.
@@ -798,7 +800,37 @@ Cons:
 - File-level modifiers are less familiar to users than module declarations, since they are not as similar to other declarations in the language. They also use symbols that may be less readable.
 - The required syntax for the module modifier arguments must be handled separately from the rest of the parser, which can make the implementation more complex.
 
+
+### Module pseudo-statements
+
+The idea of pseudo-statements is that we can parse a series of tokens like a statement, but we don't actually store an AST node for it.
+Thus, pseudo-statements are handled entirely in the parser, and they don't affect any other stage of the compiler.
+Because `Parser::statement()` must always return an AST node for valid code, we can have `Parser::statement()` return a `Pass` statement for pseudo-statements since `Pass` statements are no-ops and don't affect the AST.
+
+The syntax for module pseudo-statements would be the same as module declarations:
+```
+module name1::name2::...::nameN
+```
+
+Pros:
+- Module pseudo-statements are easier to read and write than file-level modifiers, since they are more similar to other declarations in the language.
+- Module pseudo-statements are handled entirely in the parser, so we can set the module name before semantic analysis.
+- There is no need for an AST node, making their implementation simpler and easier to maintain. No other compiler stage needs to know about module pseudo-statements.
+
+Cons:
+- Pseudo-statements are highly unusual, and, currently, these would be the only pseudo-statements in the language.
+- Applying modifiers to pseudo-statements would be tricky, since they don't have an AST node to attach the modifier to.
+
 ------
+
+We'll opt to implement module declarations.
+There are a few reasons for this:
+- Modules, internally, are a kind of global scope. The syntax of module declarations feels closer to "declaring a global scope" than file-level modifiers, which feel closer to "declaring metadata about a file".
+- Module declarations offer the greatest flexibility: they have full AST node status, they can be modified with modifiers, and they can be parsed in complex ways.
+
+Module statements will not extend `IDeclAllowed`, `IExecAllowed`, or `ITopLevel`.
+This heavily restricts where module statements can appear in a source file.
+The parser will need to implement special logic to ensure that module statements are handled correctly.
 
 Because module names can have multiple parts, our symbol generation scheme will need to be updated to ensure that module names don't result in collisions with namespaces or other symbols.
 Symbols will now have the a `:::` between the module name and the declaration name.
