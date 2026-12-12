@@ -429,6 +429,7 @@ public:
     class Let;
     class Static;
     class Func;
+    class Module;
     class Namespace;
     class ExternBlock;
     class TypeDef;
@@ -461,6 +462,7 @@ public:
         virtual std::any visit(Pass* stmt) = 0;
         virtual std::any visit(Yield* stmt) = 0;
         virtual std::any visit(Continue* stmt) = 0;
+        virtual std::any visit(Module* stmt) = 0;
         virtual std::any visit(Namespace* stmt) = 0;
         virtual std::any visit(ExternBlock* stmt) = 0;
         virtual std::any visit(TypeDef* stmt) = 0;

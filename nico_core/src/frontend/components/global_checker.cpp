@@ -288,6 +288,11 @@ std::any GlobalChecker::visit(Stmt::Continue*) {
     return std::any();
 }
 
+std::any GlobalChecker::visit(Stmt::Module* stmt) {
+    // TODO: Implement module checking.
+    return std::any();
+}
+
 std::any GlobalChecker::visit(Stmt::Namespace* stmt) {
     auto node_opt = symbol_tree->add_namespace(stmt->identifier);
     if (!node_opt.has_value()) {

@@ -230,6 +230,30 @@ public:
 };
 
 /**
+ * @brief A module declaration statement.
+ *
+ * Allows one to explicitly declare a module, which can be used to organize code
+ * into separate modules.
+ */
+class Stmt::Module : public Stmt {
+public:
+    // The name of the module.
+    std::shared_ptr<Token> identifier;
+    // TODO: Moudles can actually have multiple parts to their name, but for
+    // simplicity, we will only allow single-part names for now.
+
+    // A weak pointer to the module node in the symbol tree.
+    std::weak_ptr<Node::Module> module_node;
+
+    Module(
+        std::shared_ptr<Token> start_token, std::shared_ptr<Token> identifier
+    )
+        : Stmt(start_token->location), identifier(identifier) {}
+
+    std::any accept(Visitor* visitor) override { return visitor->visit(this); }
+};
+
+/**
  * @brief A namespace declaration statement.
  *
  * Namespace declarations introduce a new namespace into the current scope
@@ -242,6 +266,9 @@ public:
     // Whether this namespace is meant to span the entire file (should only
     // be allowed if the current scope is the root scope).
     bool is_file_spanning;
+    // TODO: With the introduction of modules, file-spanning namespaces are no
+    // longer necessary. Let's remove them.
+
     // The statements in the namespace block.
     std::vector<std::shared_ptr<Stmt::IDeclAllowed>> stmts;
     // A weak pointer to the namespace node in the symbol tree.

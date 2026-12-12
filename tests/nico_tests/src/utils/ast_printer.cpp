@@ -165,6 +165,12 @@ std::any AstPrinter::visit(Stmt::Continue* /*stmt*/) {
     return std::string("(stmt:continue)");
 }
 
+std::any AstPrinter::visit(Stmt::Module* stmt) {
+    std::string str =
+        "(stmt:module " + std::string(stmt->identifier->lexeme) + ")";
+    return str;
+}
+
 std::any AstPrinter::visit(Stmt::Namespace* stmt) {
     std::string str =
         "(stmt:namespace " + std::string(stmt->identifier->lexeme);
