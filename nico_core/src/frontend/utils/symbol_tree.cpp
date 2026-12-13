@@ -277,6 +277,36 @@ SymbolTree::add_module(std::string_view short_name, const Location& location) {
     return new_node;
 }
 
+std::optional<std::shared_ptr<Node::Module>>
+SymbolTree::add_module(std::shared_ptr<Name> name) {
+    // Save the current scope in case the recursive call fails.
+    auto original_scope = current_scope;
+
+    // If the name has a base, we add modules for the base first.
+    if (name->base.has_value()) {
+        auto base_module = add_module(name->base.value());
+        // If this call fails, it might've entered one of the modules in the
+        // base name. So we need to restore the original scope.
+        if (!base_module.has_value()) {
+            current_scope = original_scope;
+            return std::nullopt;
+        }
+    }
+    auto new_node =
+        add_module(name->identifier->lexeme, name->identifier->location);
+    // If this call fails, it won't enter the module scope it creates.
+    // But, we might've entered one of the modules in the base name. So we need
+    // to restore the original scope here too.
+    if (!new_node.has_value()) {
+        // TODO: When this fails, the base module and its base modules may still
+        // exist in the symbol tree. We may want to remove them.
+
+        current_scope = original_scope;
+        return std::nullopt;
+    }
+    return new_node.value();
+}
+
 std::optional<std::shared_ptr<Node::Namespace>>
 SymbolTree::add_namespace(std::shared_ptr<Token> token) {
     auto new_node = Node::Namespace::create(current_scope, token);

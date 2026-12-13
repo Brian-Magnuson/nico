@@ -163,6 +163,11 @@ public:
 class Node::Module : public virtual Node::IGlobalScope,
                      public virtual Node::ILocatable {
 public:
+    // Whether or not this module is sealed. A sealed module cannot be reopened
+    // in another location. This prevents multiple compilation units from
+    // defining the same module, which could lead to symbol conflicts.
+    bool is_sealed = false;
+
     virtual ~Module() = default;
 
     Module(Private, const Location& location)

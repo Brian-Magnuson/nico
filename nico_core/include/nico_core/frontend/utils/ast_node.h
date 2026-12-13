@@ -237,18 +237,15 @@ public:
  */
 class Stmt::Module : public Stmt {
 public:
-    // The name of the module.
-    std::shared_ptr<Token> identifier;
-    // TODO: Moudles can actually have multiple parts to their name, but for
-    // simplicity, we will only allow single-part names for now.
+    // The name of the module. A unique case where a declaration uses a name
+    // instead of an identifier, since module names can be multi-part.
+    std::shared_ptr<Name> name;
 
     // A weak pointer to the module node in the symbol tree.
     std::weak_ptr<Node::Module> module_node;
 
-    Module(
-        std::shared_ptr<Token> start_token, std::shared_ptr<Token> identifier
-    )
-        : Stmt(start_token->location), identifier(identifier) {}
+    Module(std::shared_ptr<Token> start_token, std::shared_ptr<Name> name)
+        : Stmt(start_token->location), name(name) {}
 
     std::any accept(Visitor* visitor) override { return visitor->visit(this); }
 };

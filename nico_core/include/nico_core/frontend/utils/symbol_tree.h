@@ -191,6 +191,22 @@ public:
     add_module(std::string_view short_name, const Location& location);
 
     /**
+     * @brief Adds module nodes to the symbol tree based on a multi-part name,
+     * then enters the deepest module scope.
+     *
+     * If successful, this function returns the newly created module node.
+     *
+     * If the name already exists, this function does not add the module and
+     * returns nullopt.
+     *
+     * @param name The multi-part name of the module.
+     * @return std::optional<std::shared_ptr<Node::Module>> The newly created
+     * module node if successful, or nullopt if not.
+     */
+    std::optional<std::shared_ptr<Node::Module>>
+    add_module(std::shared_ptr<Name> name);
+
+    /**
      * @brief Adds a new namespace to the symbol tree, then enters the namespace
      * scope.
      *
