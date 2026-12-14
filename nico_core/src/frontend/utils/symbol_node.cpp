@@ -73,11 +73,13 @@ bool Node::IScope::add_child(
 std::shared_ptr<Node::Module> Node::Module::create(
     std::shared_ptr<Node::IScope> parent,
     std::string_view short_name,
-    const Location& location
+    const Location& location,
+    bool is_sealed
 ) {
     auto node = std::make_shared<Module>(Private(), location);
     node->parent = parent;
     node->short_name = std::string(short_name);
+    node->is_sealed = is_sealed;
     return node;
 }
 

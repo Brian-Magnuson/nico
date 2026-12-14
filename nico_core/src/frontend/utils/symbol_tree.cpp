@@ -265,9 +265,11 @@ bool SymbolTree::is_name_reserved(const std::string& name) const {
     return reserved_scope->children.contains(name);
 }
 
-std::optional<std::shared_ptr<Node::Module>>
-SymbolTree::add_module(std::string_view short_name, const Location& location) {
-    auto new_node = Node::Module::create(current_scope, short_name, location);
+std::optional<std::shared_ptr<Node::Module>> SymbolTree::add_module(
+    std::string_view short_name, const Location& location, bool seal_module
+) {
+    auto new_node =
+        Node::Module::create(current_scope, short_name, location, seal_module);
     auto ok = current_scope->add_child(*this, new_node);
     if (!ok) {
         return std::nullopt;
@@ -278,13 +280,13 @@ SymbolTree::add_module(std::string_view short_name, const Location& location) {
 }
 
 std::optional<std::shared_ptr<Node::Module>>
-SymbolTree::add_module(std::shared_ptr<Name> name) {
+SymbolTree::add_module(std::shared_ptr<Name> name, bool seal_module) {
     // Save the current scope in case the recursive call fails.
     auto original_scope = current_scope;
 
     // If the name has a base, we add modules for the base first.
     if (name->base.has_value()) {
-        auto base_module = add_module(name->base.value());
+        auto base_module = add_module(name->base.value(), false);
         // If this call fails, it might've entered one of the modules in the
         // base name. So we need to restore the original scope.
         if (!base_module.has_value()) {
@@ -292,8 +294,11 @@ SymbolTree::add_module(std::shared_ptr<Name> name) {
             return std::nullopt;
         }
     }
-    auto new_node =
-        add_module(name->identifier->lexeme, name->identifier->location);
+    auto new_node = add_module(
+        name->identifier->lexeme,
+        name->identifier->location,
+        seal_module
+    );
     // If this call fails, it won't enter the module scope it creates.
     // But, we might've entered one of the modules in the base name. So we need
     // to restore the original scope here too.

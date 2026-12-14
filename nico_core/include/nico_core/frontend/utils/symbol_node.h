@@ -163,9 +163,10 @@ public:
 class Node::Module : public virtual Node::IGlobalScope,
                      public virtual Node::ILocatable {
 public:
-    // Whether or not this module is sealed. A sealed module cannot be reopened
-    // in another location. This prevents multiple compilation units from
-    // defining the same module, which could lead to symbol conflicts.
+    // Whether or not this module is sealed. A sealed module cannot be combined
+    // with other sealed modules of the same name. This prevents multiple
+    // compilation units from defining modules with the same name and merging
+    // them together, which could lead to symbol conflicts and other issues.
     bool is_sealed = false;
 
     virtual ~Module() = default;
@@ -183,12 +184,15 @@ public:
      * string.
      * @param location The location in the source code where this module is
      * introduced.
+     * @param is_sealed Whether or not this module is sealed. A sealed module
+     * cannot be combined with other sealed modules of the same name.
      * @return A shared pointer to the newly created module node.
      */
     static std::shared_ptr<Module> create(
         std::shared_ptr<Node::IScope> parent,
         std::string_view short_name,
-        const Location& location
+        const Location& location,
+        bool is_sealed
     );
 
     virtual std::string to_string() const override {

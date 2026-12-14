@@ -184,11 +184,17 @@ public:
      * @param short_name The short name of the module.
      * @param location The location in the source code where this module is
      * introduced.
+     * @param seal_module If true, the module will be marked as sealed,
+     * preventing it from being combined with other sealed modules of the same
+     * name. Defaults to true.
      * @return std::optional<std::shared_ptr<Node::Module>> The newly created
      * module node if successful, or nullopt if not.
      */
-    std::optional<std::shared_ptr<Node::Module>>
-    add_module(std::string_view short_name, const Location& location);
+    std::optional<std::shared_ptr<Node::Module>> add_module(
+        std::string_view short_name,
+        const Location& location,
+        bool seal_module = true
+    );
 
     /**
      * @brief Adds module nodes to the symbol tree based on a multi-part name,
@@ -200,11 +206,14 @@ public:
      * returns nullopt.
      *
      * @param name The multi-part name of the module.
+     * @param seal_module If true, the module will be marked as sealed,
+     * preventing it from being combined with other sealed modules of the same
+     * name. Defaults to true.
      * @return std::optional<std::shared_ptr<Node::Module>> The newly created
      * module node if successful, or nullopt if not.
      */
     std::optional<std::shared_ptr<Node::Module>>
-    add_module(std::shared_ptr<Name> name);
+    add_module(std::shared_ptr<Name> name, bool seal_module = true);
 
     /**
      * @brief Adds a new namespace to the symbol tree, then enters the namespace

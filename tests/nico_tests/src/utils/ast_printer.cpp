@@ -166,8 +166,7 @@ std::any AstPrinter::visit(Stmt::Continue* /*stmt*/) {
 }
 
 std::any AstPrinter::visit(Stmt::Module* stmt) {
-    std::string str =
-        "(stmt:module " + std::string(stmt->identifier->lexeme) + ")";
+    std::string str = "(stmt:module " + stmt->name->to_string() + ")";
     return str;
 }
 
