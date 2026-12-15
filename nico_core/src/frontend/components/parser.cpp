@@ -1633,7 +1633,6 @@ std::optional<std::shared_ptr<Stmt>> Parser::namespace_statement() {
     }
 
     Tok closing_token_type;
-    bool is_file_spanning = false;
     if (match({Tok::Indent})) {
         closing_token_type = Tok::Dedent;
     }
@@ -1699,7 +1698,6 @@ std::optional<std::shared_ptr<Stmt>> Parser::namespace_statement() {
     return std::make_shared<Stmt::Namespace>(
         start_token,
         identifier,
-        is_file_spanning,
         std::move(body_stmts)
     );
 }

@@ -172,13 +172,7 @@ std::any AstPrinter::visit(Stmt::Module* stmt) {
 
 std::any AstPrinter::visit(Stmt::Namespace* stmt) {
     std::string str =
-        "(stmt:namespace " + std::string(stmt->identifier->lexeme);
-
-    if (stmt->is_file_spanning) {
-        str += " file";
-    }
-    str += " {";
-
+        "(stmt:namespace " + std::string(stmt->identifier->lexeme) + " {";
     for (const auto& inner_stmt : stmt->stmts) {
         str += " " + std::any_cast<std::string>(inner_stmt->accept(this));
     }
