@@ -31,6 +31,7 @@ std::unordered_map<std::string_view, Tok> Lexer::keywords = {
     {"static", Tok::KwStatic},
     {"field", Tok::KwField},
     {"func", Tok::KwFunc},
+    {"module", Tok::KwModule},
     {"namespace", Tok::KwNamespace},
     {"extern", Tok::KwExtern},
     {"struct", Tok::KwStruct},
@@ -74,7 +75,6 @@ std::unordered_map<std::string_view, Tok> Lexer::keywords = {
 };
 
 std::unordered_set<std::string_view> Lexer::reserved_words = {
-    "module",
     "import",
     "public",
     "private",

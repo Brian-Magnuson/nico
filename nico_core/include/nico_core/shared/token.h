@@ -132,6 +132,7 @@ enum class Tok {
     KwStatic,
     KwField,
     KwFunc,
+    KwModule,
     KwNamespace,
     KwExtern,
     KwStruct,

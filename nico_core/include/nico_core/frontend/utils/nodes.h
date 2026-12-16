@@ -470,6 +470,8 @@ public:
         virtual std::any visit(Field* stmt) = 0;
         virtual std::any visit(Eof* stmt) = 0;
     };
+    // TODO: Check if we really need visit(Module) since module statements
+    // aren't handled like other statements.
 
     // The location of the statement.
     const Location location;

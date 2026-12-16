@@ -519,6 +519,16 @@ class Parser {
     std::optional<std::shared_ptr<Stmt>> func_statement();
 
     /**
+     * @brief Parses a module statement.
+     *
+     * A module statement explicitly names the module for the compilation unit.
+     *
+     * @return std::optional<std::shared_ptr<Stmt>> A shared pointer to the
+     * parsed statement, or nullopt if the statement could not be parsed.
+     */
+    std::optional<std::shared_ptr<Stmt>> module_statement();
+
+    /**
      * @brief Parses a namespace statement.
      *
      * A namespace statement introduces a new namespace into the current scope.

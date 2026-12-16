@@ -1610,6 +1610,26 @@ std::optional<std::shared_ptr<Stmt>> Parser::func_statement() {
     return stmt;
 }
 
+std::optional<std::shared_ptr<Stmt>> Parser::module_statement() {
+    std::shared_ptr<Token> start_token = previous();
+    // Identifier
+    if (!match({Tok::Identifier})) {
+        Diagnostics::inst().emit_error(
+            Err::NotAnIdentifier,
+            "Expected identifier in module declaration.",
+            peek()->location
+        );
+        return std::nullopt;
+    }
+    std::optional<std::shared_ptr<Name>> module_name = name();
+    if (!module_name) {
+        // At this point, an error has already been logged.
+        return std::nullopt;
+    }
+
+    return std::make_shared<Stmt::Module>(start_token, *module_name);
+}
+
 std::optional<std::shared_ptr<Stmt>> Parser::namespace_statement() {
     auto start_token = previous();
     // Identifier
@@ -2039,6 +2059,9 @@ std::optional<std::shared_ptr<Stmt>> Parser::statement() {
     else if (match({Tok::KwFunc})) {
         stmt = func_statement();
     }
+    else if (match({Tok::KwModule})) {
+        stmt = module_statement();
+    }
     else if (match({Tok::KwNamespace})) {
         stmt = namespace_statement();
     }
@@ -2356,6 +2379,17 @@ void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
         auto stmt = statement();
         if (!stmt.has_value()) {
             synchronize_statements();
+            continue;
+        }
+        else if (PTR_INSTANCEOF(stmt.value(), Stmt::Module)) {
+            // Module statements get special treatment.
+
+            // TODO: Handle module statements here. For now, just emit an error.
+            Diagnostics::inst().emit_error(
+                Err::UnknownError,
+                "Module statements not fully implemented.",
+                stmt.value()->location
+            );
             continue;
         }
         else if (!PTR_INSTANCEOF(stmt.value(), Stmt::ITopLevel)) {

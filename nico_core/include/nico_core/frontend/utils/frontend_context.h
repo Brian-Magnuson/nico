@@ -10,6 +10,7 @@
 #include <llvm/IR/Module.h>
 #include <llvm/Target/TargetMachine.h>
 
+#include "nico_core/frontend/utils/ast_node.h"
 #include "nico_core/frontend/utils/mir.h"
 #include "nico_core/frontend/utils/nodes.h"
 #include "nico_core/frontend/utils/symbol_tree.h"
@@ -51,6 +52,8 @@ public:
     std::vector<std::shared_ptr<Token>> scanned_tokens;
     // The AST containing all statements processed so far.
     std::vector<std::shared_ptr<Stmt>> stmts;
+    // The module statement, if any, in the AST.
+    std::optional<std::shared_ptr<Stmt::Module>> module_stmt;
     // The MIR module generated from the AST.
     std::shared_ptr<MIRModule> mir_module;
     // The number of statements at the beginning of `stmts` that have been
