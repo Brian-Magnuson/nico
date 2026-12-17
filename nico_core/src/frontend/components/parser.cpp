@@ -2383,13 +2383,22 @@ void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
         }
         else if (PTR_INSTANCEOF(stmt.value(), Stmt::Module)) {
             // Module statements get special treatment.
-
-            // TODO: Handle module statements here. For now, just emit an error.
-            Diagnostics::inst().emit_error(
-                Err::UnknownError,
-                "Module statements not fully implemented.",
-                stmt.value()->location
-            );
+            if (context->module_stmt.has_value()) {
+                Diagnostics::inst().emit_error(
+                    Err::MultipleModuleStatements,
+                    "Module statement already present in this compilation "
+                    "unit.",
+                    stmt.value()->location
+                );
+                Diagnostics::inst().emit_note(
+                    "Previous module statement here.",
+                    context->module_stmt.value()->location
+                );
+            }
+            else {
+                context->module_stmt =
+                    std::dynamic_pointer_cast<Stmt::Module>(stmt.value());
+            }
             continue;
         }
         else if (!PTR_INSTANCEOF(stmt.value(), Stmt::ITopLevel)) {
