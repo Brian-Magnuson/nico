@@ -145,6 +145,8 @@ enum class Err {
     // A module statement was found after one had already been parsed previously
     // in the file.
     MultipleModuleStatements,
+    // A module statement was found in REPL mode.
+    ModuleStatementInREPL,
     // A `#` token was found followed by an unexpected token.
     UnexpectedTokenAfterHash,
     // A modifier was found without a statement to modify.

@@ -27,6 +27,7 @@ void run_parser_stmt_test(
     nico::Parser::parse(context);
     nico::AstPrinter printer;
     CHECK(printer.stmts_to_strings(context->stmts) == expected);
+    CHECK(nico::Diagnostics::inst().get_errors().empty());
 
     nico::Diagnostics::inst().reset();
 }
@@ -530,6 +531,42 @@ TEST_CASE("Parser function statements", "[parser]") {
         run_parser_stmt_error_test(
             "func f::g() {}",
             Err::DeclarationIdentWithColonColon
+        );
+    }
+}
+
+TEST_CASE("Parser module statements", "[parser]") {
+    SECTION("Module statement 1") {
+        run_parser_stmt_test("module my_module", {"(stmt:eof)"});
+    }
+
+    SECTION("Module statement 2") {
+        run_parser_stmt_test("module my_module_2", {"(stmt:eof)"});
+    }
+
+    SECTION("Module statement with multi-part name 1") {
+        run_parser_stmt_test("module my::mod", {"(stmt:eof)"});
+    }
+
+    SECTION("Module statement with multi-part name 2") {
+        run_parser_stmt_test("module my::mod::name", {"(stmt:eof)"});
+    }
+
+    SECTION("Module statement missing identifier") {
+        run_parser_stmt_error_test(
+            "module my::mod::name::",
+            Err::NotAnIdentifier
+        );
+    }
+
+    SECTION("Module statement missing name entirely") {
+        run_parser_stmt_error_test("module", Err::NotAnIdentifier);
+    }
+
+    SECTION("Multiple module statements") {
+        run_parser_stmt_error_test(
+            "module my_module\nmodule another_module",
+            Err::MultipleModuleStatements
         );
     }
 }

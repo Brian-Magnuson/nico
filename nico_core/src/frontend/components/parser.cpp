@@ -2383,6 +2383,14 @@ void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
         }
         else if (PTR_INSTANCEOF(stmt.value(), Stmt::Module)) {
             // Module statements get special treatment.
+            if (repl_mode) {
+                Diagnostics::inst().emit_error(
+                    Err::ModuleStatementInREPL,
+                    "Module statements are not allowed in REPL mode.",
+                    stmt.value()->location
+                );
+                continue;
+            }
             if (context->module_stmt.has_value()) {
                 Diagnostics::inst().emit_error(
                     Err::MultipleModuleStatements,
