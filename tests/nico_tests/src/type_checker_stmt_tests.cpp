@@ -1197,7 +1197,7 @@ TEST_CASE("Custom symbol declarations", "[checker]") {
         run_checker_stmt_test(
             R"(
             static var x: i32 = 42
-            #[symbol("::x")]
+            #[symbol("::test:::x")]
             static var y: i32 = 43
         )",
             Err::SymbolAlreadyExists

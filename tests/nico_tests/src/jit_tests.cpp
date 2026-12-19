@@ -2074,7 +2074,7 @@ TEST_CASE("JIT struct declarations", "[jit]") {
             let p = new Point { x: 3.0, y: 4.0 }
             printout p
             )",
-            "::Point{x: 3, y: 4}"
+            "::test:::Point{x: 3, y: 4}"
         );
     }
 
@@ -2091,7 +2091,7 @@ TEST_CASE("JIT struct declarations", "[jit]") {
             p.y = 6.0
             printout p
             )",
-            "::Point{x: 3, y: 4}\n::Point{x: 5, y: 6}"
+            "::test:::Point{x: 3, y: 4}\n::test:::Point{x: 5, y: 6}"
         );
     }
 
@@ -2106,7 +2106,7 @@ TEST_CASE("JIT struct declarations", "[jit]") {
                 field y: f64
             }
             )",
-            "::Point{x: 1, y: 2}"
+            "::test:::Point{x: 1, y: 2}"
         );
     }
 

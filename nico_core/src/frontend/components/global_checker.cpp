@@ -420,6 +420,17 @@ std::any GlobalChecker::visit(Stmt::Eof*) {
 void GlobalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     symbol_tree->clear_modified();
 
+    if (context->module_stmt.has_value()) {
+        symbol_tree->add_module(context->module_stmt.value()->name);
+        context->set_module_name(
+            context->module_stmt.value()->name->to_string()
+        );
+    }
+    else {
+        Location location = Location(context->file);
+        symbol_tree->add_module(context->module_name, location);
+    }
+
     for (size_t i = context->stmts_processed; i < context->stmts.size(); ++i) {
         context->stmts[i]->accept(this);
     }

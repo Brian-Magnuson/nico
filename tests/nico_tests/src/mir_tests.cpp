@@ -82,11 +82,11 @@ void run_mir_test(std::string_view source, std::string_view expected_output) {
 TEST_CASE("MIR basic generation", "[mir]") {
     SECTION("Basic let statement") {
         run_mir_test(R"(let x = 5)", MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
+global ::test:::x (var@i32 ::test:::x)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 5) -> (var@i32 ::x)
+    store (i32 5) -> (var@i32 ::test:::x)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -101,14 +101,14 @@ func $script( ) -> void {
             let y = x
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
-global ::y (var@i32 ::y)
+global ::test:::x (var@i32 ::test:::x)
+global ::test:::y (var@i32 ::test:::y)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 5) -> (var@i32 ::x)
-    load (var@i32 ::x) -> (i32 #0)
-    store (i32 #0) -> (var@i32 ::y)
+    store (i32 5) -> (var@i32 ::test:::x)
+    load (var@i32 ::test:::x) -> (i32 #0)
+    store (i32 #0) -> (var@i32 ::test:::y)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -123,7 +123,7 @@ func $script( ) -> void {
             static var x: i32
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x) = (i32 zerovalue)
+global ::test:::x (var@i32 ::test:::x) = (i32 zerovalue)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
@@ -141,11 +141,11 @@ func $script( ) -> void {
             x = 10
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x) = (i32 5)
+global ::test:::x (var@i32 ::test:::x) = (i32 5)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 10) -> (var@i32 ::x)
+    store (i32 10) -> (var@i32 ::test:::x)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -161,12 +161,12 @@ func $script( ) -> void {
             printout x
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
+global ::test:::x (var@i32 ::test:::x)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 5) -> (var@i32 ::x)
-    load (var@i32 ::x) -> (i32 #0)
+    store (i32 5) -> (var@i32 ::test:::x)
+    load (var@i32 ::test:::x) -> (i32 #0)
     printout (i32 #0)
     jump exit#0
   exit#0 <-- [ entry#0 ]
@@ -202,18 +202,18 @@ func $script( ) -> void {
             let z = x + y
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
-global ::y (var@i32 ::y)
-global ::z (var@i32 ::z)
+global ::test:::x (var@i32 ::test:::x)
+global ::test:::y (var@i32 ::test:::y)
+global ::test:::z (var@i32 ::test:::z)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 5) -> (var@i32 ::x)
-    store (i32 10) -> (var@i32 ::y)
-    load (var@i32 ::x) -> (i32 #0)
-    load (var@i32 ::y) -> (i32 #1)
+    store (i32 5) -> (var@i32 ::test:::x)
+    store (i32 10) -> (var@i32 ::test:::y)
+    load (var@i32 ::test:::x) -> (i32 #0)
+    load (var@i32 ::test:::y) -> (i32 #1)
     binary intadd (i32 #0) (i32 #1) -> (i32 #2)
-    store (i32 #2) -> (var@i32 ::z)
+    store (i32 #2) -> (var@i32 ::test:::z)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -280,11 +280,11 @@ TEST_CASE("MIR arrays", "[mir]") {
             let arr = [1, 2, 3, 4, 5]
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::arr (var@[i32; 5] ::arr)
+global ::test:::arr (var@[i32; 5] ::test:::arr)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store ([i32; 5] [ (i32 1) (i32 2) (i32 3) (i32 4) (i32 5) ]) -> (var@[i32; 5] ::arr)
+    store ([i32; 5] [ (i32 1) (i32 2) (i32 3) (i32 4) (i32 5) ]) -> (var@[i32; 5] ::test:::arr)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -300,18 +300,18 @@ func $script( ) -> void {
             let arr = [a, b, 3]
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::a (var@i32 ::a)
-global ::b (var@i32 ::b)
-global ::arr (var@[i32; 3] ::arr)
+global ::test:::a (var@i32 ::test:::a)
+global ::test:::b (var@i32 ::test:::b)
+global ::test:::arr (var@[i32; 3] ::test:::arr)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 1) -> (var@i32 ::a)
-    store (i32 2) -> (var@i32 ::b)
-    load (var@i32 ::a) -> (i32 #0)
-    load (var@i32 ::b) -> (i32 #1)
+    store (i32 1) -> (var@i32 ::test:::a)
+    store (i32 2) -> (var@i32 ::test:::b)
+    load (var@i32 ::test:::a) -> (i32 #0)
+    load (var@i32 ::test:::b) -> (i32 #1)
     array [ (i32 #0) (i32 #1) (i32 3) ] -> ([i32; 3] #2)
-    store ([i32; 3] #2) -> (var@[i32; 3] ::arr)
+    store ([i32; 3] #2) -> (var@[i32; 3] ::test:::arr)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -326,11 +326,11 @@ func $script( ) -> void {
                 let x = arr[0]
                 )",
             MIRTestOptions{.expected_output = R"(module
-global ::arr (var@[i32; 3] ::arr)
-global ::x (var@i32 ::x)
+global ::test:::arr (var@[i32; 3] ::test:::arr)
+global ::test:::x (var@i32 ::test:::x)
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store ([i32; 3] [ (i32 1) (i32 2) (i32 3) ]) -> (var@[i32; 3] ::arr)
+    store ([i32; 3] [ (i32 1) (i32 2) (i32 3) ]) -> (var@[i32; 3] ::test:::arr)
     binary uintge (i32 0) (u64 3) -> (bool #0)
     branch (bool #0) ? check_index_out_of_bounds#0 : check_ok#0
   exit#0 <-- [ check_index_out_of_bounds#0 check_ok#0 ]
@@ -339,9 +339,9 @@ func $script( ) -> void {
     panic (str "Array index out of bounds.")
     jump exit#0
   check_ok#0 <-- [ entry#0 ]
-    array_gep (var@[i32; 3] ::arr) (i32 0) -> (anyptr #1)
+    array_gep (var@[i32; 3] ::test:::arr) (i32 0) -> (anyptr #1)
     load (anyptr #1) -> (i32 #2)
-    store (i32 #2) -> (var@i32 ::x)
+    store (i32 #2) -> (var@i32 ::test:::x)
     jump exit#0
 })"}
         );
@@ -355,11 +355,11 @@ TEST_CASE("MIR tuples", "[mir]") {
             let tup = (1, 2, 3)
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::tup (var@(i32, i32, i32) ::tup)
+global ::test:::tup (var@(i32, i32, i32) ::test:::tup)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store ((i32, i32, i32) { (i32 1) (i32 2) (i32 3) }) -> (var@(i32, i32, i32) ::tup)
+    store ((i32, i32, i32) { (i32 1) (i32 2) (i32 3) }) -> (var@(i32, i32, i32) ::test:::tup)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -375,18 +375,18 @@ func $script( ) -> void {
             let tup = (a, b, 3)
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::a (var@i32 ::a)
-global ::b (var@i32 ::b)
-global ::tup (var@(i32, i32, i32) ::tup)
+global ::test:::a (var@i32 ::test:::a)
+global ::test:::b (var@i32 ::test:::b)
+global ::test:::tup (var@(i32, i32, i32) ::test:::tup)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 1) -> (var@i32 ::a)
-    store (i32 2) -> (var@i32 ::b)
-    load (var@i32 ::a) -> (i32 #0)
-    load (var@i32 ::b) -> (i32 #1)
+    store (i32 1) -> (var@i32 ::test:::a)
+    store (i32 2) -> (var@i32 ::test:::b)
+    load (var@i32 ::test:::a) -> (i32 #0)
+    load (var@i32 ::test:::b) -> (i32 #1)
     struct { (i32 #0) (i32 #1) (i32 3) } -> ((i32, i32, i32) #2)
-    store ((i32, i32, i32) #2) -> (var@(i32, i32, i32) ::tup)
+    store ((i32, i32, i32) #2) -> (var@(i32, i32, i32) ::test:::tup)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -403,18 +403,18 @@ TEST_CASE("MIR access expressions", "[mir]") {
             printout tup.0, tup.1, tup.2
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::tup (var@(i32, i32, i32) ::tup)
+global ::test:::tup (var@(i32, i32, i32) ::test:::tup)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store ((i32, i32, i32) { (i32 1) (i32 2) (i32 3) }) -> (var@(i32, i32, i32) ::tup)
-    load (var@(i32, i32, i32) ::tup) -> ((i32, i32, i32) #0)
+    store ((i32, i32, i32) { (i32 1) (i32 2) (i32 3) }) -> (var@(i32, i32, i32) ::test:::tup)
+    load (var@(i32, i32, i32) ::test:::tup) -> ((i32, i32, i32) #0)
     struct_gep ((i32, i32, i32) #0) (u64 0) -> (anyptr #1)
     load (anyptr #1) -> (i32 #2)
-    load (var@(i32, i32, i32) ::tup) -> ((i32, i32, i32) #3)
+    load (var@(i32, i32, i32) ::test:::tup) -> ((i32, i32, i32) #3)
     struct_gep ((i32, i32, i32) #3) (u64 1) -> (anyptr #4)
     load (anyptr #4) -> (i32 #5)
-    load (var@(i32, i32, i32) ::tup) -> ((i32, i32, i32) #6)
+    load (var@(i32, i32, i32) ::test:::tup) -> ((i32, i32, i32) #6)
     struct_gep ((i32, i32, i32) #6) (u64 2) -> (anyptr #7)
     load (anyptr #7) -> (i32 #8)
     printout (i32 #2) (i32 #5) (i32 #8)
@@ -432,15 +432,15 @@ func $script( ) -> void {
             printout p.x, p.y
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::p (var@{x: i32, y: i32} ::p)
+global ::test:::p (var@{x: i32, y: i32} ::test:::p)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store ({x: i32, y: i32} { (i32 1) (i32 2) }) -> (var@{x: i32, y: i32} ::p)
-    load (var@{x: i32, y: i32} ::p) -> ({x: i32, y: i32} #0)
+    store ({x: i32, y: i32} { (i32 1) (i32 2) }) -> (var@{x: i32, y: i32} ::test:::p)
+    load (var@{x: i32, y: i32} ::test:::p) -> ({x: i32, y: i32} #0)
     struct_gep ({x: i32, y: i32} #0) (u64 0) -> (anyptr #1)
     load (anyptr #1) -> (i32 #2)
-    load (var@{x: i32, y: i32} ::p) -> ({x: i32, y: i32} #3)
+    load (var@{x: i32, y: i32} ::test:::p) -> ({x: i32, y: i32} #3)
     struct_gep ({x: i32, y: i32} #3) (u64 1) -> (anyptr #4)
     load (anyptr #4) -> (i32 #5)
     printout (i32 #2) (i32 #5)
@@ -460,15 +460,15 @@ TEST_CASE("MIR casting", "[mir]") {
             let y = x as f32
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
-global ::y (var@f32 ::y)
+global ::test:::x (var@i32 ::test:::x)
+global ::test:::y (var@f32 ::test:::y)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 5) -> (var@i32 ::x)
-    load (var@i32 ::x) -> (i32 #0)
+    store (i32 5) -> (var@i32 ::test:::x)
+    load (var@i32 ::test:::x) -> (i32 #0)
     cast sinttofp (i32 #0) -> (f32 #1)
-    store (f32 #1) -> (var@f32 ::y)
+    store (f32 #1) -> (var@f32 ::test:::y)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -484,12 +484,12 @@ TEST_CASE("MIR sizeof", "[mir]") {
             let size = sizeof i32
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::size (var@u64 ::size)
+global ::test:::size (var@u64 ::test:::size)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
     sizeof i32 -> (u64 #0)
-    store (u64 #0) -> (var@u64 ::size)
+    store (u64 #0) -> (var@u64 ::test:::size)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -505,14 +505,14 @@ TEST_CASE("MIR block expressions", "[mir]") {
             let x = block { yield 5 }
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
+global ::test:::x (var@i32 ::test:::x)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
     local i32 (var@i32 $yieldval#0)
     store (i32 5) -> (var@i32 $yieldval#0)
     load (var@i32 $yieldval#0) -> (i32 #0)
-    store (i32 #0) -> (var@i32 ::x)
+    store (i32 #0) -> (var@i32 ::test:::x)
     jump exit#0
   exit#0 <-- [ entry#0 ]
     return
@@ -529,13 +529,13 @@ TEST_CASE("MIR conditional expressions", "[mir]") {
             let y = if x > 0 then 10 else 20
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
-global ::y (var@i32 ::y)
+global ::test:::x (var@i32 ::test:::x)
+global ::test:::y (var@i32 ::test:::y)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 5) -> (var@i32 ::x)
-    load (var@i32 ::x) -> (i32 #0)
+    store (i32 5) -> (var@i32 ::test:::x)
+    load (var@i32 ::test:::x) -> (i32 #0)
     binary sintgt (i32 #0) (i32 0) -> (bool #1)
     branch (bool #1) ? cond_then#0 : cond_else#0
   exit#0 <-- [ cond_merge#0 ]
@@ -546,7 +546,7 @@ func $script( ) -> void {
     jump cond_merge#0
   cond_merge#0 <-- [ cond_then#0 cond_else#0 ]
     phi [cond_then#0: (i32 10)] [cond_else#0: (i32 20)] -> (i32 #2)
-    store (i32 #2) -> (var@i32 ::y)
+    store (i32 #2) -> (var@i32 ::test:::y)
     jump exit#0
 })"}
         );
@@ -562,23 +562,23 @@ TEST_CASE("MIR logical expressions", "[mir]") {
             let c = a and b
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::a (var@bool ::a)
-global ::b (var@bool ::b)
-global ::c (var@bool ::c)
+global ::test:::a (var@bool ::test:::a)
+global ::test:::b (var@bool ::test:::b)
+global ::test:::c (var@bool ::test:::c)
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (bool true) -> (var@bool ::a)
-    store (bool false) -> (var@bool ::b)
-    load (var@bool ::a) -> (bool #0)
+    store (bool true) -> (var@bool ::test:::a)
+    store (bool false) -> (var@bool ::test:::b)
+    load (var@bool ::test:::a) -> (bool #0)
     branch (bool #0) ? logic_rhs#0 : logic_end#0
   exit#0 <-- [ logic_end#0 ]
     return
   logic_rhs#0 <-- [ entry#0 ]
-    load (var@bool ::b) -> (bool #1)
+    load (var@bool ::test:::b) -> (bool #1)
     jump logic_end#0
   logic_end#0 <-- [ entry#0 logic_rhs#0 ]
     phi [entry#0: (bool false)] [logic_rhs#0: (bool #1)] -> (bool #2)
-    store (bool #2) -> (var@bool ::c)
+    store (bool #2) -> (var@bool ::test:::c)
     jump exit#0
 })"}
         );
@@ -618,23 +618,23 @@ func $script( ) -> void {
             let c = a or b
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::a (var@bool ::a)
-global ::b (var@bool ::b)
-global ::c (var@bool ::c)
+global ::test:::a (var@bool ::test:::a)
+global ::test:::b (var@bool ::test:::b)
+global ::test:::c (var@bool ::test:::c)
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (bool true) -> (var@bool ::a)
-    store (bool false) -> (var@bool ::b)
-    load (var@bool ::a) -> (bool #0)
+    store (bool true) -> (var@bool ::test:::a)
+    store (bool false) -> (var@bool ::test:::b)
+    load (var@bool ::test:::a) -> (bool #0)
     branch (bool #0) ? logic_end#0 : logic_rhs#0
   exit#0 <-- [ logic_end#0 ]
     return
   logic_rhs#0 <-- [ entry#0 ]
-    load (var@bool ::b) -> (bool #1)
+    load (var@bool ::test:::b) -> (bool #1)
     jump logic_end#0
   logic_end#0 <-- [ entry#0 logic_rhs#0 ]
     phi [entry#0: (bool true)] [logic_rhs#0: (bool #1)] -> (bool #2)
-    store (bool #2) -> (var@bool ::c)
+    store (bool #2) -> (var@bool ::test:::c)
     jump exit#0
 })"}
         );
@@ -676,7 +676,7 @@ TEST_CASE("MIR alloc and dealloc", "[mir]") {
               dealloc ptr
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::ptr (var@var@i32 ::ptr)
+global ::test:::ptr (var@var@i32 ::test:::ptr)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
@@ -690,9 +690,9 @@ func $script( ) -> void {
     panic (str "Memory allocation failed.")
     jump exit#0
   check_ok#0 <-- [ entry#0 ]
-    store (anyptr #1) -> (var@var@i32 ::ptr)
+    store (anyptr #1) -> (var@var@i32 ::test:::ptr)
     local void (var@void $yieldval#0)
-    load (var@var@i32 ::ptr) -> (var@i32 #3)
+    load (var@var@i32 ::test:::ptr) -> (var@i32 #3)
     dealloc (var@i32 #3)
     load (var@void $yieldval#0) -> (void #4)
     jump exit#0
@@ -708,7 +708,7 @@ func $script( ) -> void {
               dealloc ptr
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::ptr (var@var@i32 ::ptr)
+global ::test:::ptr (var@var@i32 ::test:::ptr)
 func $script( ) -> void {
   entry#0 <-- [ ]
     sizeof i32 -> (u64 #0)
@@ -722,9 +722,9 @@ func $script( ) -> void {
     jump exit#0
   check_ok#0 <-- [ entry#0 ]
     store (i32 5) -> (anyptr #1)
-    store (anyptr #1) -> (var@var@i32 ::ptr)
+    store (anyptr #1) -> (var@var@i32 ::test:::ptr)
     local void (var@void $yieldval#0)
-    load (var@var@i32 ::ptr) -> (var@i32 #3)
+    load (var@var@i32 ::test:::ptr) -> (var@i32 #3)
     dealloc (var@i32 #3)
     load (var@void $yieldval#0) -> (void #4)
     jump exit#0
@@ -739,13 +739,13 @@ func $script( ) -> void {
             let ptr = alloc for size of i32
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::size (var@i32 ::size)
-global ::ptr (var@var@[i32; ?] ::ptr)
+global ::test:::size (var@i32 ::test:::size)
+global ::test:::ptr (var@var@[i32; ?] ::test:::ptr)
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 4) -> (var@i32 ::size)
+    store (i32 4) -> (var@i32 ::test:::size)
     sizeof i32 -> (u64 #0)
-    load (var@i32 ::size) -> (i32 #1)
+    load (var@i32 ::test:::size) -> (i32 #1)
     cast signext (i32 #1) -> (u64 #2)
     binary sintlt (u64 #2) (u64 0) -> (bool #3)
     branch (bool #3) ? check_negative_size#0 : check_ok#0
@@ -763,7 +763,7 @@ func $script( ) -> void {
     panic (str "Memory allocation failed.")
     jump exit#0
   check_ok#1 <-- [ check_ok#0 ]
-    store (anyptr #5) -> (var@var@[i32; ?] ::ptr)
+    store (anyptr #5) -> (var@var@[i32; ?] ::test:::ptr)
     jump exit#0
 })"}
         );
@@ -780,27 +780,27 @@ TEST_CASE("MIR loops", "[mir]") {
             }
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
+global ::test:::x (var@i32 ::test:::x)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 0) -> (var@i32 ::x)
+    store (i32 0) -> (var@i32 ::test:::x)
     local void (var@void $breakval#0)
     jump loop_cond#0
   exit#0 <-- [ loop_merge#0 ]
     return
   loop_do#0 <-- [ loop_cond#0 ]
     local void (var@void $yieldval#0)
-    load (var@i32 ::x) -> (i32 #2)
+    load (var@i32 ::test:::x) -> (i32 #2)
     binary intadd (i32 #2) (i32 1) -> (i32 #3)
-    store (i32 #3) -> (var@i32 ::x)
+    store (i32 #3) -> (var@i32 ::test:::x)
     load (var@void $yieldval#0) -> (void #4)
     jump loop_cond#0
   loop_merge#0 <-- [ loop_cond#0 ]
     load (var@void $breakval#0) -> (void #5)
     jump exit#0
   loop_cond#0 <-- [ entry#0 loop_do#0 ]
-    load (var@i32 ::x) -> (i32 #0)
+    load (var@i32 ::test:::x) -> (i32 #0)
     binary sintlt (i32 #0) (i32 5) -> (bool #1)
     branch (bool #1) ? loop_do#0 : loop_merge#0
 })"}
@@ -816,11 +816,11 @@ func $script( ) -> void {
           }
           )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@bool ::x)
+global ::test:::x (var@bool ::test:::x)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (bool true) -> (var@bool ::x)
+    store (bool true) -> (var@bool ::test:::x)
     local void (var@void $breakval#0)
     jump loop_cond#0
   exit#0 <-- [ loop_merge#0 ]
@@ -833,7 +833,7 @@ func $script( ) -> void {
     load (var@void $breakval#0) -> (void #2)
     jump exit#0
   loop_cond#0 <-- [ entry#0 unreachable#0 ]
-    load (var@bool ::x) -> (bool #0)
+    load (var@bool ::test:::x) -> (bool #0)
     branch (bool #0) ? loop_do#0 : loop_merge#0
   unreachable#0 <-- [ ]
     load (var@void $yieldval#0) -> (void #1)
@@ -851,11 +851,11 @@ func $script( ) -> void {
           }
           )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@bool ::x)
+global ::test:::x (var@bool ::test:::x)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (bool true) -> (var@bool ::x)
+    store (bool true) -> (var@bool ::test:::x)
     local void (var@void $breakval#0)
     jump loop_cond#0
   exit#0 <-- [ loop_merge#0 ]
@@ -867,7 +867,7 @@ func $script( ) -> void {
     load (var@void $breakval#0) -> (void #2)
     jump exit#0
   loop_cond#0 <-- [ entry#0 loop_do#0 unreachable#0 ]
-    load (var@bool ::x) -> (bool #0)
+    load (var@bool ::test:::x) -> (bool #0)
     branch (bool #0) ? loop_do#0 : loop_merge#0
   unreachable#0 <-- [ ]
     load (var@void $yieldval#0) -> (void #1)
@@ -885,27 +885,27 @@ func $script( ) -> void {
             } while x < 5
             )",
             MIRTestOptions{.expected_output = R"(module
-global ::x (var@i32 ::x)
+global ::test:::x (var@i32 ::test:::x)
 
 func $script( ) -> void {
   entry#0 <-- [ ]
-    store (i32 0) -> (var@i32 ::x)
+    store (i32 0) -> (var@i32 ::test:::x)
     local void (var@void $breakval#0)
     jump loop_do#0
   exit#0 <-- [ loop_merge#0 ]
     return
   loop_do#0 <-- [ entry#0 loop_cond#0 ]
     local void (var@void $yieldval#0)
-    load (var@i32 ::x) -> (i32 #2)
+    load (var@i32 ::test:::x) -> (i32 #2)
     binary intadd (i32 #2) (i32 1) -> (i32 #3)
-    store (i32 #3) -> (var@i32 ::x)
+    store (i32 #3) -> (var@i32 ::test:::x)
     load (var@void $yieldval#0) -> (void #4)
     jump loop_cond#0
   loop_merge#0 <-- [ loop_cond#0 ]
     load (var@void $breakval#0) -> (void #5)
     jump exit#0
   loop_cond#0 <-- [ loop_do#0 ]
-    load (var@i32 ::x) -> (i32 #0)
+    load (var@i32 ::test:::x) -> (i32 #0)
     binary sintlt (i32 #0) (i32 5) -> (bool #1)
     branch (bool #1) ? loop_do#0 : loop_merge#0
 })"}
@@ -928,11 +928,11 @@ func $script( ) -> void {
   exit#0 <-- [ entry#0 ]
     return
 }
-func ::add$1( (var@i32 ::0::a) (var@i32 ::0::b) ) -> i32 {
+func ::test:::add$1( (var@i32 ::test:::0::a) (var@i32 ::test:::0::b) ) -> i32 {
   entry#1 <-- [ ]
     local i32 (var@i32 $yieldval#0)
-    load (var@i32 ::0::a) -> (i32 #0)
-    load (var@i32 ::0::b) -> (i32 #1)
+    load (var@i32 ::test:::0::a) -> (i32 #0)
+    load (var@i32 ::test:::0::b) -> (i32 #1)
     binary intadd (i32 #0) (i32 #1) -> (i32 #2)
     store (i32 #2) -> (var@i32 $returnval#0)
     jump exit#1

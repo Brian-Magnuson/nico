@@ -363,8 +363,12 @@ std::optional<std::shared_ptr<Node::LocalScope>>
 SymbolTree::add_local_scope(std::shared_ptr<Expr::Block> block) {
     auto new_local_scope = Node::LocalScope::create(current_scope, block);
     current_scope->local_scopes.push_back(new_local_scope);
+
     new_local_scope->symbol =
-        current_scope->symbol + "::" + new_local_scope->short_name;
+        current_scope->symbol +
+        (PTR_INSTANCEOF(new_local_scope->parent.lock(), Node::Module) ? ":::"
+                                                                      : "::") +
+        new_local_scope->short_name;
 
     current_scope = new_local_scope;
     modified = true;
