@@ -35,6 +35,11 @@ class FrontendContext : public std::enable_shared_from_this<FrontendContext> {
         explicit Private() = default;
     };
 
+    // A counter for generating unique script function names in REPL mode. This
+    // is used to avoid name collisions when the user submits multiple REPL
+    // inputs that define a script function.
+    int repl_counter = 0;
+
 public:
     // The current status of the front end.
     VariantStatus status = Status::Ok();
@@ -44,16 +49,15 @@ public:
     std::shared_ptr<CodeFile> file;
     // The name of the Nico module.
     std::string module_name;
-    // The name of the main function generated in the module.
-    std::string main_fn_name;
-    // The name to use for script functions generated in the module.
-    std::string script_fn_name;
     // The tokens scanned from the last input.
     std::vector<std::shared_ptr<Token>> scanned_tokens;
     // The AST containing all statements processed so far.
     std::vector<std::shared_ptr<Stmt>> stmts;
     // The module statement, if any, in the AST.
     std::optional<std::shared_ptr<Stmt::Module>> module_stmt;
+    // The module node in the symbol tree corresponding to the module for this
+    // context.
+    std::weak_ptr<Node::Module> module_node;
     // The MIR module generated from the AST.
     std::shared_ptr<MIRModule> mir_module;
     // The number of statements at the beginning of `stmts` that have been
@@ -85,11 +89,6 @@ public:
         context->module_name = string_to_identifier(
             std::filesystem::path(file->path_string).stem().string()
         );
-        context->main_fn_name =
-            (compile_modes::uses_jit(compile_mode) ? "$" : "") +
-            std::string(nico::config::default_main_fn_name);
-
-        context->script_fn_name = nico::config::default_script_fn_name;
         context->scanned_tokens.clear();
         context->stmts.clear();
         context->mir_module = MIRModule::create();
@@ -115,17 +114,32 @@ public:
     }
 
     /**
-     * @brief Sets the code file for the frontend context.
+     * @brief Sets the code file for the frontend context for the next REPL
+     * iteration.
      *
      * @param file The new code file to use.
      */
-    void set_code_file(std::shared_ptr<CodeFile> file) {
+    void set_code_file_for_next_repl_iteration(std::shared_ptr<CodeFile> file) {
         this->file = file;
         std::string module_name = string_to_identifier(
             std::filesystem::path(file->path_string).stem().string()
 
         );
-        set_module_name(module_name);
+        this->module_name = std::string(module_name);
+        // We unseal the module node so that we can add new symbols to it in the
+        // next REPL iteration.
+        module_node.lock()->is_sealed = false;
+        repl_counter++;
+
+        std::unique_ptr<llvm::TargetMachine> target_machine =
+            target_utils::create_target_machine().value_or(nullptr);
+        if (!target_machine) {
+            // Error is already emitted to diagnostics.
+            this->status = Status::Error();
+            return;
+        }
+        symbol_tree->current_scope = symbol_tree->root_scope;
+        mod_ctx.initialize(module_name, std::move(target_machine));
     }
 
     /**
@@ -137,6 +151,39 @@ public:
     void set_module_name(std::string_view module_name) {
         this->module_name = std::string(module_name);
         mod_ctx.set_module_name(module_name);
+    }
+
+    /**
+     * @brief Get the symbol of the module node in the frontend context.
+     *
+     * @return std::string A string representing the symbol of the module node.
+     */
+    std::string get_module_symbol() const {
+        if (module_node.expired()) {
+            panic("Module node does not exist in symbol tree.");
+        }
+        return module_node.lock()->symbol;
+    }
+
+    /**
+     * @brief Get the symbol of the script function in the frontend context.
+     *
+     * The script function doesn't have its own node in the symbol tree, but its
+     * symbol must remain unique. This function provides the symbol for the
+     * script function based on the module symbol.
+     * The REPL counter will also be appended to the symbol when compile mode is
+     * REPL to ensure uniqueness across multiple REPL submissions.
+     *
+     * @return std::string A string representing the symbol of the script
+     * function.
+     */
+    std::string get_script_fn_symbol() const {
+        std::string symbol = get_module_symbol() + ":::" +
+                             std::string(nico::config::default_script_fn_name);
+        if (compile_mode == CompileMode::REPL) {
+            symbol += "_" + std::to_string(repl_counter);
+        }
+        return symbol;
     }
 
     /**

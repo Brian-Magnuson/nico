@@ -111,8 +111,7 @@ void run_jit_test(
 
     std::optional<llvm::Expected<int>> return_code_or_err;
     auto [out, err, was_exception_thrown] = nico::StreamCapture::capture([&]() {
-        return_code_or_err =
-            jit->run_main_func(0, nullptr, context->main_fn_name);
+        return_code_or_err = jit->run_main_func(0, nullptr);
     });
 
     // The JIT should not throw exceptions.

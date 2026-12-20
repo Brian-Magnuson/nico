@@ -266,10 +266,66 @@ bool SymbolTree::is_name_reserved(const std::string& name) const {
 }
 
 std::optional<std::shared_ptr<Node::Module>> SymbolTree::add_module(
-    std::string_view short_name, const Location& location, bool seal_module
+    std::string_view short_name,
+    const Location& location,
+    bool is_complete_module
 ) {
-    auto new_node =
-        Node::Module::create(current_scope, short_name, location, seal_module);
+
+    std::string identifier_lexeme = std::string(short_name);
+    std::optional<std::shared_ptr<nico::Node>> existing_node_opt =
+        current_scope->children.at(identifier_lexeme);
+
+    // Node already exists...
+    if (existing_node_opt.has_value()) {
+        auto existing_node = existing_node_opt.value();
+        // Node is not a module...
+        if (!PTR_INSTANCEOF(existing_node, Node::Module)) {
+            Diagnostics::inst().emit_error(
+                Err::NameAlreadyExists,
+                "Name `" + identifier_lexeme +
+                    "` already exists in the current scope.",
+                location
+            );
+            Diagnostics::inst().emit_note(
+                "Previous declaration of name `" + identifier_lexeme +
+                    "` found here.",
+                std::dynamic_pointer_cast<Node::ILocatable>(existing_node)
+                    ->location
+            );
+            return std::nullopt;
+        }
+        // Node *is* a module...
+        auto module_node =
+            std::dynamic_pointer_cast<Node::Module>(existing_node);
+        // If both the existing module and the new module are sealed, we cannot
+        // combine them.
+        if (is_complete_module && module_node->is_sealed) {
+            Diagnostics::inst().emit_error(
+                Err::ModuleAlreadyExists,
+                "Module `" + identifier_lexeme +
+                    "` already exists in this context and cannot be re-opened.",
+                location
+            );
+            Diagnostics::inst().emit_note(
+                "Previous declaration of module `" + identifier_lexeme +
+                    "` found here.",
+                std::dynamic_pointer_cast<Node::ILocatable>(existing_node)
+                    ->location
+            );
+            return std::nullopt;
+        }
+        // If the existing node is a module, we enter that module's scope.
+        current_scope = module_node;
+        return module_node;
+    }
+    // Node does not already exist, so we create a new module node.
+
+    auto new_node = Node::Module::create(
+        current_scope,
+        short_name,
+        location,
+        is_complete_module
+    );
     auto ok = current_scope->add_child(*this, new_node);
     if (!ok) {
         return std::nullopt;
@@ -280,7 +336,12 @@ std::optional<std::shared_ptr<Node::Module>> SymbolTree::add_module(
 }
 
 std::optional<std::shared_ptr<Node::Module>>
-SymbolTree::add_module(std::shared_ptr<Name> name, bool seal_module) {
+SymbolTree::add_module(std::shared_ptr<Name> name, bool is_complete_module) {
+    if (is_complete_module) {
+        current_scope = root_scope; // If the module is to be sealed, we must
+                                    // enter the root scope first.
+    }
+
     // Save the current scope in case the recursive call fails.
     auto original_scope = current_scope;
 
@@ -297,7 +358,7 @@ SymbolTree::add_module(std::shared_ptr<Name> name, bool seal_module) {
     auto new_node = add_module(
         name->identifier->lexeme,
         name->identifier->location,
-        seal_module
+        is_complete_module
     );
     // If this call fails, it won't enter the module scope it creates.
     // But, we might've entered one of the modules in the base name. So we need

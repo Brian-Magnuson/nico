@@ -139,6 +139,9 @@ void REPL::handle_command(Command cmd) {
 void REPL::run_repl() {
     print_header();
 
+    // TODO: Extract the while-loop part for a non-interactive REPL mode, which
+    // will be useful for testing.
+
     while (true) {
         print_prompt();
         Diagnostics::inst().reset();
@@ -164,7 +167,9 @@ void REPL::run_repl() {
                 FrontendContext::create(code_file, CompileMode::REPL);
         }
         else {
-            reusable_context.value()->set_code_file(code_file);
+            reusable_context.value()->set_code_file_for_next_repl_iteration(
+                code_file
+            );
         }
         frontend.compile(reusable_context.value());
 
@@ -174,11 +179,10 @@ void REPL::run_repl() {
             auto err = jit->add_module_and_context(
                 std::move(reusable_context.value()->mod_ctx)
             );
-            auto result = jit->run_main_func(
-                0,
-                nullptr,
-                reusable_context.value()->main_fn_name
+            auto result = jit->run_script_func(
+                reusable_context.value()->get_script_fn_symbol()
             );
+
             input.clear();
             continue_mode = false;
         }

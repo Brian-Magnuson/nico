@@ -13,8 +13,6 @@
 
 namespace nico {
 
-int CodeGenerator::repl_counter = 0;
-
 CodeGenerator::CodeGenerator(
     IRModuleContext&& mod_ctx,
     bool ir_printing_enabled,
@@ -1850,15 +1848,14 @@ void CodeGenerator::generate_preamble(
 }
 
 void CodeGenerator::generate_script_func(
-    const std::shared_ptr<FrontendContext>& context,
-    std::string_view script_fn_name
+    const std::shared_ptr<FrontendContext>& context
 ) {
     llvm::FunctionType* script_fn_type =
         llvm::FunctionType::get(builder->getInt32Ty(), false);
     llvm::Function* script_fn = llvm::Function::Create(
         script_fn_type,
         llvm::Function::ExternalLinkage,
-        script_fn_name,
+        context->get_script_fn_symbol(),
         mod_ctx.ir_module.get()
     );
 
@@ -1930,7 +1927,7 @@ void CodeGenerator::generate_script_func(
 }
 
 void CodeGenerator::generate_main_func(
-    std::string_view script_fn_name, std::string_view main_fn_name
+    const std::shared_ptr<FrontendContext>& context
 ) {
     // Generate the main function that calls $script
     llvm::FunctionType* main_fn_type = llvm::FunctionType::get(
@@ -1942,7 +1939,7 @@ void CodeGenerator::generate_main_func(
     llvm::Function* main_fn = llvm::Function::Create(
         main_fn_type,
         llvm::Function::ExternalLinkage,
-        main_fn_name,
+        nico::config::default_main_fn_name,
         mod_ctx.ir_module.get()
     );
 
@@ -1952,7 +1949,8 @@ void CodeGenerator::generate_main_func(
     builder->SetInsertPoint(main_entry);
 
     // Call the script function
-    llvm::Function* script_fn = mod_ctx.ir_module->getFunction(script_fn_name);
+    llvm::Function* script_fn =
+        mod_ctx.ir_module->getFunction(context->get_script_fn_symbol());
     llvm::Value* script_ret = builder->CreateCall(script_fn);
 
     // We discard the args for now; later we can come up with a way to make
@@ -1980,8 +1978,8 @@ void CodeGenerator::generate_exe_ir(
     );
 
     codegen.generate_preamble(context);
-    codegen.generate_script_func(context, context->script_fn_name);
-    codegen.generate_main_func(context->script_fn_name, context->main_fn_name);
+    codegen.generate_script_func(context);
+    codegen.generate_main_func(context);
     if (require_verification && !codegen.verify_ir()) {
         panic("IR verification failed.");
     }
@@ -2000,10 +1998,6 @@ void CodeGenerator::generate_repl_ir(
         panic("Context is in an error state.");
     }
 
-    auto repl_counter_str = std::to_string(++repl_counter);
-    auto script_fn_name = "$script_" + repl_counter_str;
-    auto main_fn_name = "$main_" + repl_counter_str;
-
     CodeGenerator codegen(
         std::move(context->mod_ctx),
         ir_printing_enabled,
@@ -2012,14 +2006,12 @@ void CodeGenerator::generate_repl_ir(
     );
 
     codegen.generate_preamble(context);
-    codegen.generate_script_func(context, script_fn_name);
-    codegen.generate_main_func(script_fn_name, main_fn_name);
+    codegen.generate_script_func(context);
     if (require_verification && !codegen.verify_ir()) {
         panic("IR verification failed.");
     }
 
     context->mod_ctx = std::move(codegen.mod_ctx);
-    context->main_fn_name = main_fn_name;
 }
 
 } // namespace nico

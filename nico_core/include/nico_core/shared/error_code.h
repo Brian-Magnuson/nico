@@ -188,6 +188,9 @@ enum class Err {
     ExternBindingWithInternalLinkage,
     // An attempt was made to declare a namespace in a struct definition.
     NamespaceInStructDef,
+    // An attempt was made to declare a module that already exists in the
+    // current context.
+    ModuleAlreadyExists,
     // An attempt was made to introduce a new name in a scope where the same
     // name already exists.
     NameAlreadyExists,

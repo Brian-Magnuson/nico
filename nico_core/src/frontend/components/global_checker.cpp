@@ -420,16 +420,21 @@ std::any GlobalChecker::visit(Stmt::Eof*) {
 void GlobalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     symbol_tree->clear_modified();
 
+    std::optional<std::shared_ptr<Node::Module>> module_node_opt;
     if (context->module_stmt.has_value()) {
-        symbol_tree->add_module(context->module_stmt.value()->name);
+        module_node_opt =
+            symbol_tree->add_module(context->module_stmt.value()->name);
         context->set_module_name(
             context->module_stmt.value()->name->to_string()
         );
     }
     else {
         Location location = Location(context->file);
-        symbol_tree->add_module(context->module_name, location);
+        module_node_opt =
+            symbol_tree->add_module(context->module_name, location);
     }
+    context->module_node = module_node_opt.value();
+    // TODO: Check for errors in module node creation.
 
     for (size_t i = context->stmts_processed; i < context->stmts.size(); ++i) {
         context->stmts[i]->accept(this);

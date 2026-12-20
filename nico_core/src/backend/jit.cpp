@@ -6,6 +6,7 @@
 
 #include "nico_rt/functions.h"
 
+#include "nico_core/shared/config.h"
 #include "nico_core/shared/diagnostics.h"
 #include "nico_core/shared/error_code.h"
 #include "nico_core/shared/utils.h"
@@ -13,12 +14,12 @@
 
 namespace nico {
 
-llvm::Expected<int>
-IJIT::run_main_func(int argc, char** argv, std::string_view main_fn_name) {
-    auto symbol = lookup(main_fn_name);
+llvm::Expected<int> IJIT::run_main_func(int argc, char** argv) {
+    auto symbol = lookup(nico::config::default_main_fn_name);
     if (!symbol) {
         std::string err_msg =
-            "Failed to find/materialize '" + std::string(main_fn_name) +
+            "Failed to find/materialize '" +
+            std::string(nico::config::default_main_fn_name) +
             "' function in JIT module: " + llvm::toString(symbol.takeError());
         Diagnostics::inst().emit_error(Err::JITMissingEntryPoint, err_msg);
         return llvm::make_error<llvm::StringError>(
@@ -28,15 +29,48 @@ IJIT::run_main_func(int argc, char** argv, std::string_view main_fn_name) {
     }
     auto addr = symbol->getValue();
     if (!addr) {
-        panic("Function address of `main` is null.");
+        panic(
+            "Function address of `" +
+            std::string(nico::config::default_main_fn_name) + "` is null."
+        );
     }
     using FuncPtr = int (*)(int, char**);
     auto func = reinterpret_cast<FuncPtr>(addr);
     if (!func) {
-        panic("Failed to cast `main` function address to a function pointer");
+        panic(
+            "Failed to cast `" +
+            std::string(nico::config::default_main_fn_name) +
+            "` function address to a function pointer"
+        );
     }
 
     return func(argc, argv);
+}
+
+llvm::Error IJIT::run_script_func(std::string_view script_fn_symbol) {
+    auto symbol = lookup(script_fn_symbol);
+    if (!symbol) {
+        std::string err_msg =
+            "Failed to find/materialize '" + std::string(script_fn_symbol) +
+            "' function in JIT module: " + llvm::toString(symbol.takeError());
+        Diagnostics::inst().emit_error(Err::JITMissingEntryPoint, err_msg);
+        return llvm::make_error<llvm::StringError>(
+            err_msg,
+            llvm::inconvertibleErrorCode()
+        );
+    }
+    auto addr = symbol->getValue();
+    if (!addr) {
+        panic("Function address of `script` is null.");
+    }
+    using FuncPtr = void (*)();
+    auto func = reinterpret_cast<FuncPtr>(addr);
+    if (!func) {
+        panic("Failed to cast `script` function address to a function pointer");
+    }
+
+    func();
+    return llvm::Error::success();
 }
 
 SimpleJIT::SimpleJIT() {

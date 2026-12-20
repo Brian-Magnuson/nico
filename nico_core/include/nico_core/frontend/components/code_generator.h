@@ -27,9 +27,6 @@ namespace nico {
  * it does not check for undefined behavior.
  */
 class CodeGenerator : public Stmt::Visitor, public Expr::Visitor {
-    // A static counter for generating unique names in REPL mode.
-    static int repl_counter;
-
     // The LLVM module and context used for code generation.
     IRModuleContext mod_ctx;
     // A flag to indicate whether IR should be printed just before verification.
@@ -246,12 +243,8 @@ class CodeGenerator : public Stmt::Visitor, public Expr::Visitor {
      *
      * @param context The front end context containing the AST to generate
      * IR.
-     * @param script_fn_name The name of the script function to generate.
      */
-    void generate_script_func(
-        const std::shared_ptr<FrontendContext>& context,
-        std::string_view script_fn_name
-    );
+    void generate_script_func(const std::shared_ptr<FrontendContext>& context);
 
     /**
      * @brief Generates the LLVM IR for the main function.
@@ -261,15 +254,10 @@ class CodeGenerator : public Stmt::Visitor, public Expr::Visitor {
      * the top-level code.
      *
      * The main function always has the type `i32 (i32, ptr)`.
-     * It may be named "main" or something else.
      *
-     * @param script_fn_name The name of the script function to call from main.
-     * Should be the same as the name used in the call to generate_script.
-     * @param main_fn_name The name of the main function.
+     * @param context The front end context containing the AST to generate IR.
      */
-    void generate_main_func(
-        std::string_view script_fn_name, std::string_view main_fn_name
-    );
+    void generate_main_func(const std::shared_ptr<FrontendContext>& context);
 
 public:
     /**
