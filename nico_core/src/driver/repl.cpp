@@ -173,7 +173,7 @@ void REPL::run_repl() {
         }
         frontend.compile(reusable_context.value());
 
-        if (IS_VARIANT(reusable_context.value()->status, Status::Ok)) {
+        if (reusable_context.value()->status == Status::OK) {
             // If the input compiled successfully, add the module to the JIT and
             // run the main function.
             auto err = jit->add_module_and_context(
@@ -186,27 +186,23 @@ void REPL::run_repl() {
             input.clear();
             continue_mode = false;
         }
-        else if (
-            WITH_VARIANT(
-                reusable_context.value()->status,
-                Status::Pause,
-                pause_state
-            )
-        ) {
-            if (pause_state->request == Request::Input) {
-                continue_mode = true;
-                input += "\n";
-            }
-            else if (pause_state->request == Request::Discard) {
-                discard();
-            }
-            else if (pause_state->request == Request::DiscardWarn) {
-                discard(true);
-            }
+        else if (reusable_context.value()->status == Status::WaitingForInput) {
+            // If the input is incomplete, enter continue mode and wait for more
+            // input.
+            continue_mode = true;
+            input += "\n";
         }
-        else if (IS_VARIANT(reusable_context.value()->status, Status::Error)) {
-            // An error occurred; reset the input.
-            *out << "Error occurred; exiting REPL..." << std::endl;
+        else if (reusable_context.value()->status == Status::ErrorRecoverable) {
+            discard();
+        }
+        else if (
+            reusable_context.value()->status ==
+            Status::ErrorPartiallyRecoverable
+        ) {
+            discard(true);
+        }
+        else if (reusable_context.value()->status == Status::ErrorFatal) {
+            *out << "Fatal error occurred; exiting REPL..." << std::endl;
             break;
         }
     }

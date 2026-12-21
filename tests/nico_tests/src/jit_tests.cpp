@@ -85,7 +85,7 @@ void run_jit_test(
 
     auto context = nico::FrontendContext::create(file, nico::CompileMode::JIT);
     frontend.compile(context);
-    REQUIRE(IS_VARIANT(context->status, nico::Status::Ok));
+    REQUIRE(context->status == nico::Status::OK);
 
     if (options.print_symbol_tree) {
         std::cout << "Symbol tree before code generation:\n"

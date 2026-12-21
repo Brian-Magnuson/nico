@@ -1,51 +1,29 @@
 #ifndef NICO_CORE_STATUS_H
 #define NICO_CORE_STATUS_H
 
-#include <variant>
-
 namespace nico {
 
 /**
- * @brief Macro to check if an std::variant holds a specific type.
- */
-#define IS_VARIANT(variant, type) std::holds_alternative<type>(variant)
-
-/**
- * @brief Macro to get a pointer to the value of a specific type in an
- * std::variant and store it in a new variable.
- */
-#define WITH_VARIANT(variant, type, variable)                                  \
-    auto variable = std::get_if<type>(&variant)
-
-/**
- * @brief Enum class for requests from the REPL.
+ * @brief The status of the compiler context after a compilation step.
  *
- * When the REPL status is `Pause`, the REPL can use this enum to indicate
- * how it wants to proceed.
  */
-enum class Request {
-    // No request; the REPL should simply continue.
-    None,
-    // The REPL needs more input from the user.
-    Input,
-    // The REPL should discard the last input.
-    Discard,
-    // The REPL should discard the last input, warning the user that some
-    // statements were processed.
-    DiscardWarn,
+enum class Status {
+    // The compiler executed successfully and can continue.
+    OK,
+    // The compiler is terminating normally.
+    Terminating,
+    // The compiler is waiting for more input from the user.
+    WaitingForInput,
+    // The compiler encountered an error that can be fully recovered from
+    // without resetting.
+    ErrorRecoverable,
+    // The compiler encountered an error that can be partially recovered from,
+    // but the state may be inconsistent.
+    // A reset is recommended to ensure a clean state.
+    ErrorPartiallyRecoverable,
+    // The compiler encountered an unrecoverable error and must terminate.
+    ErrorFatal
 };
-
-struct Status {
-    struct Ok {};
-    struct Error {};
-    struct Pause {
-        Request request;
-        Pause(Request req)
-            : request(req) {}
-    };
-};
-
-using VariantStatus = std::variant<Status::Ok, Status::Error, Status::Pause>;
 
 } // namespace nico
 

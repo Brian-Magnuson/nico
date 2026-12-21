@@ -2418,7 +2418,7 @@ void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
             continue;
         }
         else if (repl_mode && incomplete_statement) {
-            context->status = Status::Pause(Request::Input);
+            context->status = Status::WaitingForInput;
             // Roll back any statements added during this parse.
             context->stmts.resize(start_size);
             return;
@@ -2427,22 +2427,22 @@ void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
     }
 
     if (Diagnostics::inst().get_errors().empty()) {
-        context->status = Status::Ok();
+        context->status = Status::OK;
     }
     else if (repl_mode) {
-        context->status = Status::Pause(Request::Discard);
+        context->status = Status::ErrorRecoverable;
         // Roll back any statements added during this parse.
         context->stmts.resize(start_size);
     }
     else {
-        context->status = Status::Error();
+        context->status = Status::ErrorFatal;
         // Roll back any statements added during this parse.
         context->stmts.resize(start_size);
     }
 }
 
 void Parser::parse(std::shared_ptr<FrontendContext>& context) {
-    if (IS_VARIANT(context->status, Status::Error)) {
+    if (context->status != Status::OK) {
         panic("Context is in an error state.");
     }
 

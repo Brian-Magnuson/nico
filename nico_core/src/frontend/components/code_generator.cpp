@@ -1966,7 +1966,7 @@ void CodeGenerator::generate_exe_ir(
     bool panic_recoverable,
     bool require_verification
 ) {
-    if (IS_VARIANT(context->status, Status::Error)) {
+    if (context->status != Status::OK) {
         panic("Context is in an error state.");
     }
 
@@ -1994,7 +1994,7 @@ void CodeGenerator::generate_repl_ir(
     bool ir_printing_enabled,
     bool require_verification
 ) {
-    if (IS_VARIANT(context->status, Status::Error)) {
+    if (context->status != Status::OK) {
         panic("Context is in an error state.");
     }
 

@@ -42,7 +42,7 @@ class FrontendContext : public std::enable_shared_from_this<FrontendContext> {
 
 public:
     // The current status of the front end.
-    VariantStatus status = Status::Ok();
+    Status status = Status::OK;
     // The compile mode for this front end.
     CompileMode compile_mode = CompileMode::None;
     // The file being compiled.
@@ -83,7 +83,7 @@ public:
         CompileMode compile_mode = CompileMode::None
     ) {
         auto context = std::make_shared<FrontendContext>(Private());
-        context->status = Status::Ok();
+        context->status = Status::OK;
         context->compile_mode = compile_mode;
         context->file = file;
         context->module_name = string_to_identifier(
@@ -98,7 +98,7 @@ public:
             target_utils::create_target_machine().value_or(nullptr);
         if (!target_machine) {
             // Error is already emitted to diagnostics.
-            context->status = Status::Error();
+            context->status = Status::ErrorFatal;
             return context;
         }
 
@@ -135,7 +135,7 @@ public:
             target_utils::create_target_machine().value_or(nullptr);
         if (!target_machine) {
             // Error is already emitted to diagnostics.
-            this->status = Status::Error();
+            status = Status::ErrorFatal;
             return;
         }
         symbol_tree->current_scope = symbol_tree->root_scope;

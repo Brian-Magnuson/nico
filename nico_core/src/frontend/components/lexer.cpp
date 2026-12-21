@@ -850,7 +850,7 @@ void Lexer::run_scan(std::shared_ptr<FrontendContext>& context) {
         if (unclosed_comment || !grouping_token_stack.empty() ||
             !left_spacing_stack.empty() ||
             (!tokens.empty() && tokens.back()->tok_type == Tok::Colon)) {
-            context->status = Status::Pause(Request::Input);
+            context->status = Status::WaitingForInput;
             return;
         }
     }
@@ -874,19 +874,19 @@ void Lexer::run_scan(std::shared_ptr<FrontendContext>& context) {
     tokens.push_back(eof_token);
 
     if (Diagnostics::inst().get_errors().empty()) {
-        context->status = Status::Ok();
+        context->status = Status::OK;
         context->scanned_tokens = std::move(tokens);
     }
     else if (repl_mode) {
-        context->status = Status::Pause(Request::Discard);
+        context->status = Status::ErrorRecoverable;
     }
     else {
-        context->status = Status::Error();
+        context->status = Status::ErrorFatal;
     }
 }
 
 void Lexer::scan(std::shared_ptr<FrontendContext>& context) {
-    if (IS_VARIANT(context->status, Status::Error)) {
+    if (context->status != Status::OK) {
         panic("Context is in an error state.");
     }
 

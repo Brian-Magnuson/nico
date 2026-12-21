@@ -27,7 +27,7 @@ void compile_and_run(std::string_view file_name) {
     auto context =
         FrontendContext::create(code_file_opt.value(), CompileMode::JIT);
     frontend.compile(context);
-    if (!IS_VARIANT(context->status, Status::Ok)) {
+    if (context->status != Status::OK) {
         std::cerr << "Compilation failed; exiting...";
         std::exit(1);
     }

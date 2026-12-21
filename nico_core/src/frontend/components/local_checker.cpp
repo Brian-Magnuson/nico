@@ -490,24 +490,24 @@ void LocalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     }
 
     if (Diagnostics::inst().get_errors().empty()) {
-        context->status = Status::Ok();
+        context->status = Status::OK;
     }
     else if (repl_mode) {
         if (symbol_tree->was_modified()) {
-            context->status = Status::Pause(Request::DiscardWarn);
+            context->status = Status::ErrorPartiallyRecoverable;
         }
         else {
-            context->status = Status::Pause(Request::Discard);
+            context->status = Status::ErrorRecoverable;
         }
         context->rollback();
     }
     else {
-        context->status = Status::Error();
+        context->status = Status::ErrorFatal;
     }
 }
 
 void LocalChecker::check(std::shared_ptr<FrontendContext>& context) {
-    if (IS_VARIANT(context->status, Status::Error)) {
+    if (context->status != Status::OK) {
         panic("Context is in an error state.");
     }
 

@@ -11,19 +11,19 @@ namespace nico {
 
 void Frontend::compile(std::shared_ptr<FrontendContext>& context) {
     Lexer::scan(context);
-    if (!IS_VARIANT(context->status, Status::Ok))
+    if (context->status != Status::OK)
         return;
 
     Parser::parse(context);
-    if (!IS_VARIANT(context->status, Status::Ok))
+    if (context->status != Status::OK)
         return;
 
     GlobalChecker::check(context);
-    if (!IS_VARIANT(context->status, Status::Ok))
+    if (context->status != Status::OK)
         return;
 
     LocalChecker::check(context);
-    if (!IS_VARIANT(context->status, Status::Ok))
+    if (context->status != Status::OK)
         return;
 
     if (context->compile_mode == CompileMode::REPL) {

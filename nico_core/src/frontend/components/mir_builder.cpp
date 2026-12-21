@@ -1130,7 +1130,7 @@ void MIRBuilder::run_build(std::shared_ptr<FrontendContext>& context) {
 }
 
 void MIRBuilder::build_mir(std::shared_ptr<FrontendContext>& context) {
-    if (IS_VARIANT(context->status, Status::Error)) {
+    if (context->status != Status::OK) {
         panic("Context is in an error state.");
     }
 
