@@ -136,75 +136,80 @@ void REPL::handle_command(Command cmd) {
     }
 }
 
+Status REPL::run_repl_iteration() {
+    // TODO: Modify this function to allow for testing of the REPL.
+
+    print_prompt();
+    Diagnostics::inst().reset();
+    std::string line;
+    if (!std::getline(*in, line)) {
+        // Exit REPL on EOF (Ctrl+D)
+        *out << "\nExiting REPL..." << std::endl;
+        return Status::Terminating;
+    }
+    else if (commands.find(line) != commands.end()) {
+        handle_command(commands.at(line));
+        return Status::OK;
+    }
+    // If the input is not a command, append it to the current input.
+    input += line;
+    // Put the input in a CodeFile.
+    std::shared_ptr<CodeFile> code_file =
+        CodeFile::from_string(std::move(input), "<stdin>");
+
+    // Compile the CodeFile.
+    if (!reusable_context.has_value()) {
+        reusable_context =
+            FrontendContext::create(code_file, CompileMode::REPL);
+    }
+    else {
+        reusable_context.value()->set_code_file_for_next_repl_iteration(
+            code_file
+        );
+    }
+    frontend.compile(reusable_context.value());
+
+    if (reusable_context.value()->status == Status::OK) {
+        // If the input compiled successfully, add the module to the JIT and
+        // run the main function.
+        auto err = jit->add_module_and_context(
+            std::move(reusable_context.value()->mod_ctx)
+        );
+        auto result = jit->run_script_func(
+            reusable_context.value()->get_script_fn_symbol()
+        );
+
+        input.clear();
+        continue_mode = false;
+    }
+    else if (reusable_context.value()->status == Status::WaitingForInput) {
+        // If the input is incomplete, enter continue mode and wait for more
+        // input.
+        continue_mode = true;
+        input += "\n";
+    }
+    else if (reusable_context.value()->status == Status::ErrorRecoverable) {
+        discard();
+    }
+    else if (
+        reusable_context.value()->status == Status::ErrorPartiallyRecoverable
+    ) {
+        discard(true);
+    }
+    else if (reusable_context.value()->status == Status::ErrorFatal) {
+        *out << "Fatal error occurred; exiting REPL..." << std::endl;
+    }
+
+    return reusable_context.value()->status;
+}
+
 void REPL::run_repl() {
     print_header();
 
-    // TODO: Extract the while-loop part for a non-interactive REPL mode, which
-    // will be useful for testing.
+    Status status = Status::OK;
 
-    while (true) {
-        print_prompt();
-        Diagnostics::inst().reset();
-        std::string line;
-        if (!std::getline(*in, line)) {
-            // Exit REPL on EOF (Ctrl+D)
-            *out << "\nExiting REPL..." << std::endl;
-            break;
-        }
-        else if (commands.find(line) != commands.end()) {
-            handle_command(commands.at(line));
-            continue;
-        }
-        // If the input is not a command, append it to the current input.
-        input += line;
-        // Put the input in a CodeFile.
-        std::shared_ptr<CodeFile> code_file =
-            CodeFile::from_string(std::move(input), "<stdin>");
-
-        // Compile the CodeFile.
-        if (!reusable_context.has_value()) {
-            reusable_context =
-                FrontendContext::create(code_file, CompileMode::REPL);
-        }
-        else {
-            reusable_context.value()->set_code_file_for_next_repl_iteration(
-                code_file
-            );
-        }
-        frontend.compile(reusable_context.value());
-
-        if (reusable_context.value()->status == Status::OK) {
-            // If the input compiled successfully, add the module to the JIT and
-            // run the main function.
-            auto err = jit->add_module_and_context(
-                std::move(reusable_context.value()->mod_ctx)
-            );
-            auto result = jit->run_script_func(
-                reusable_context.value()->get_script_fn_symbol()
-            );
-
-            input.clear();
-            continue_mode = false;
-        }
-        else if (reusable_context.value()->status == Status::WaitingForInput) {
-            // If the input is incomplete, enter continue mode and wait for more
-            // input.
-            continue_mode = true;
-            input += "\n";
-        }
-        else if (reusable_context.value()->status == Status::ErrorRecoverable) {
-            discard();
-        }
-        else if (
-            reusable_context.value()->status ==
-            Status::ErrorPartiallyRecoverable
-        ) {
-            discard(true);
-        }
-        else if (reusable_context.value()->status == Status::ErrorFatal) {
-            *out << "Fatal error occurred; exiting REPL..." << std::endl;
-            break;
-        }
+    while (!statuses::should_terminate(status)) {
+        status = run_repl_iteration();
     }
 }
 

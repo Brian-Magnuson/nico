@@ -120,6 +120,7 @@ public:
      * @param file The new code file to use.
      */
     void set_code_file_for_next_repl_iteration(std::shared_ptr<CodeFile> file) {
+        status = Status::OK;
         this->file = file;
         std::string module_name = string_to_identifier(
             std::filesystem::path(file->path_string).stem().string()

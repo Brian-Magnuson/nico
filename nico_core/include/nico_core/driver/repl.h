@@ -8,6 +8,7 @@
 
 #include "nico_core/backend/jit.h"
 #include "nico_core/frontend/frontend.h"
+#include "nico_core/shared/status.h"
 
 namespace nico {
 
@@ -150,11 +151,22 @@ class REPL {
     void handle_command(Command cmd);
 
     /**
+     * @brief Runs a single iteration of the REPL loop.
+     *
+     * Each iteration of the REPL loop consists of reading input from the input
+     * stream, processing it (either as a command or as code to compile), and
+     * writing output to the output stream.
+     *
+     * @return Status The status of the REPL after processing the input.
+     */
+    Status run_repl_iteration();
+
+    /**
      * @brief Runs the REPL loop.
      *
      * This function reads input from the input stream, processes it, and
      * writes output to the output stream. It continues until the user exits
-     * the REPL.
+     * the REPL or when a fatal error occurs.
      */
     void run_repl();
 

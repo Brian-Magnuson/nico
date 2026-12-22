@@ -25,6 +25,23 @@ enum class Status {
     ErrorFatal
 };
 
+namespace statuses {
+
+/**
+ * @brief Whether the given status indicates that the compiler should terminate.
+ *
+ * Currently, only two statuses indicate termination: `Terminating` (for normal
+ * termination) and `ErrorFatal` (for fatal errors).
+ *
+ * @param status The status to check.
+ * @return bool True if the status indicates termination, false otherwise.
+ */
+inline bool should_terminate(Status status) {
+    return status == Status::Terminating || status == Status::ErrorFatal;
+}
+
+} // namespace statuses
+
 } // namespace nico
 
 #endif // NICO_CORE_STATUS_H
