@@ -26,12 +26,14 @@ void REPL::discard(bool with_warning) {
     input.clear();
     continue_mode = false;
     if (with_warning) {
-        *out << "Input discarded.\n";
-        *out << "Warning: REPL state was modified. Proceed with caution.\n";
-        *out << "Use `:reset` to clear the state.\n";
         use_caution = true;
+        if (show_repl_messages) {
+            *out << "Input discarded.\n";
+            *out << "Warning: REPL state was modified. Proceed with caution.\n";
+            *out << "Use `:reset` to clear the state.\n";
+        }
     }
-    else {
+    else if (show_repl_messages) {
         *out << "Input discarded." << std::endl;
     }
 }
@@ -40,9 +42,12 @@ void REPL::reset() {
     input.clear();
     reusable_context = std::nullopt;
     jit->reset();
-    *out << "REPL state has been reset.\n";
     continue_mode = false;
     use_caution = false;
+
+    if (show_repl_messages) {
+        *out << "REPL state has been reset." << std::endl;
+    }
 }
 
 void REPL::print_version() {
@@ -105,11 +110,6 @@ void REPL::print_prompt() {
     }
 }
 
-void REPL::run(std::istream& in, std::ostream& out) {
-    REPL repl(in, out);
-    repl.run_repl();
-}
-
 void REPL::handle_command(Command cmd) {
     switch (cmd) {
     case Command::Help:
@@ -128,7 +128,9 @@ void REPL::handle_command(Command cmd) {
         reset();
         break;
     case Command::Exit:
-        *out << "Exiting REPL..." << std::endl;
+        if (show_repl_messages) {
+            *out << "Exiting REPL..." << std::endl;
+        }
         exit(0);
     default:
         panic("Unknown REPL command.");
@@ -137,14 +139,17 @@ void REPL::handle_command(Command cmd) {
 }
 
 Status REPL::run_repl_iteration() {
-    // TODO: Modify this function to allow for testing of the REPL.
+    if (show_repl_messages) {
+        print_prompt();
+    }
 
-    print_prompt();
     Diagnostics::inst().reset();
     std::string line;
     if (!std::getline(*in, line)) {
         // Exit REPL on EOF (Ctrl+D)
-        *out << "\nExiting REPL..." << std::endl;
+        if (show_repl_messages) {
+            *out << "\nExiting REPL..." << std::endl;
+        }
         return Status::Terminating;
     }
     else if (commands.find(line) != commands.end()) {
@@ -196,7 +201,10 @@ Status REPL::run_repl_iteration() {
     ) {
         discard(true);
     }
-    else if (reusable_context.value()->status == Status::ErrorFatal) {
+    else if (
+        reusable_context.value()->status == Status::ErrorFatal &&
+        show_repl_messages
+    ) {
         *out << "Fatal error occurred; exiting REPL..." << std::endl;
     }
 

@@ -70,9 +70,8 @@ class REPL {
     // Whether the REPL should proceed with caution (e.g., when state is
     // possibly corrupted).
     bool use_caution = false;
-
-    REPL(std::istream& in = std::cin, std::ostream& out = std::cout)
-        : in(&in), out(&out) {}
+    // Whether to show REPL messages (e.g., for testing purposes).
+    bool show_repl_messages = true;
 
     /**
      * @brief Discards the current input buffer.
@@ -95,6 +94,8 @@ class REPL {
      *
      * This function clears the input buffer, resets the frontend and JIT
      * instances, and exits continue mode. It also clears any cautionary state.
+     *
+     * Note: This does NOT reset `show_repl_messages`.
      */
     void reset();
 
@@ -150,6 +151,10 @@ class REPL {
      */
     void handle_command(Command cmd);
 
+public:
+    REPL(std::istream& in = std::cin, std::ostream& out = std::cout)
+        : in(&in), out(&out) {}
+
     /**
      * @brief Runs a single iteration of the REPL loop.
      *
@@ -170,17 +175,17 @@ class REPL {
      */
     void run_repl();
 
-public:
     /**
-     * @brief Runs the REPL with the specified input and output streams.
+     * @brief Sets whether to show REPL messages. On by default.
      *
-     * This is a static convenience method that creates a REPL instance and
-     * calls its run_repl() method.
+     * REPL messages include prompts and messages from the REPL itself, like
+     * "Input discarded." or "Exiting REPL...".
+     * These messages contribute to the user experience, but may interfere with
+     * testing or automated usage.
      *
-     * @param in The input stream to read from. Default is std::cin.
-     * @param out The output stream to write to. Default is std::cout.
+     * @param show The new value for `show_repl_messages`.
      */
-    static void run(std::istream& in = std::cin, std::ostream& out = std::cout);
+    void set_show_repl_messages(bool show) { show_repl_messages = show; }
 };
 
 } // namespace nico
