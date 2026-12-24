@@ -148,8 +148,9 @@ class REPL {
      * modifying the REPL state or printing information to the output stream.
      *
      * @param cmd The command to handle.
+     * @return Status The status of the REPL after handling the command.
      */
-    void handle_command(Command cmd);
+    Status handle_command(Command cmd);
 
 public:
     REPL(std::istream& in = std::cin, std::ostream& out = std::cout)

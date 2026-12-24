@@ -110,7 +110,7 @@ void REPL::print_prompt() {
     }
 }
 
-void REPL::handle_command(Command cmd) {
+Status REPL::handle_command(Command cmd) {
     switch (cmd) {
     case Command::Help:
         print_help();
@@ -131,11 +131,12 @@ void REPL::handle_command(Command cmd) {
         if (show_repl_messages) {
             *out << "Exiting REPL..." << std::endl;
         }
-        exit(0);
+        return Status::Terminating;
     default:
         panic("Unknown REPL command.");
         break;
     }
+    return Status::OK;
 }
 
 Status REPL::run_repl_iteration() {
@@ -153,8 +154,7 @@ Status REPL::run_repl_iteration() {
         return Status::Terminating;
     }
     else if (commands.find(line) != commands.end()) {
-        handle_command(commands.at(line));
-        return Status::OK;
+        return handle_command(commands.at(line));
     }
     // If the input is not a command, append it to the current input.
     input += line;

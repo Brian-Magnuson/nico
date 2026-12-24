@@ -35,6 +35,7 @@ set(TEST_SRC
     src/type_checker_stmt_tests.cpp
     src/mir_tests.cpp
     src/jit_tests.cpp
+    src/repl_tests.cpp
     src/utils_tests.cpp
 )
 
