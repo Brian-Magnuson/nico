@@ -65,6 +65,7 @@ extract_token_types(const std::vector<std::shared_ptr<Token>>& tokens);
  */
 std::pair<std::string, std::string>
 capture_stdout(std::function<void()> func, int buffer_size = 4096);
+// TODO: Confirm that this function is not needed anymore and remove it if so.
 
 /**
  * @brief A utility class to capture output from `std::cout` and `std::cerr`.
