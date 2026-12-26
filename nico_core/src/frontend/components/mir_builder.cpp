@@ -373,11 +373,6 @@ std::any MIRBuilder::visit(Stmt::Continue* stmt) {
     return std::any();
 }
 
-std::any MIRBuilder::visit(Stmt::Module* stmt) {
-    // TODO: Implementation for visiting Module statements goes here.
-    return {};
-}
-
 std::any MIRBuilder::visit(Stmt::Namespace* stmt) {
     // TODO: Implementation for visiting Namespace statements goes here.
     return {};

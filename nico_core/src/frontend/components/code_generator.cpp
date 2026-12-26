@@ -659,11 +659,6 @@ std::any CodeGenerator::visit(Stmt::Continue* /*stmt*/) {
     return std::any();
 }
 
-std::any CodeGenerator::visit(Stmt::Module* stmt) {
-    // Module statements do not generate any code.
-    return std::any();
-}
-
 std::any CodeGenerator::visit(Stmt::Namespace* stmt) {
     // Visit each statement in the namespace block.
     for (const auto& decl : stmt->stmts) {

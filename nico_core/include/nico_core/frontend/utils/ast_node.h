@@ -84,6 +84,27 @@ public:
 class Stmt::IExecAllowed : virtual public Stmt::ITopLevel {};
 
 /**
+ * @brief A module declaration statement.
+ *
+ * Allows one to explicitly declare a module, which can be used to organize code
+ * into separate modules.
+ */
+class Stmt::Module : public Stmt {
+public:
+    // The name of the module. A unique case where a declaration uses a name
+    // instead of an identifier, since module names can be multi-part.
+    std::shared_ptr<Name> name;
+
+    // A weak pointer to the module node in the symbol tree.
+    std::weak_ptr<Node::Module> module_node;
+
+    Module(std::shared_ptr<Token> start_token, std::shared_ptr<Name> name)
+        : Stmt(start_token->location), name(name) {}
+
+    std::any accept(Visitor* visitor) override { return std::any(); }
+};
+
+/**
  * @brief An expression statement.
  *
  * Expression statements are statements that consist of an expression.
@@ -225,27 +246,6 @@ public:
           parameters(std::move(parameters)),
           is_variadic(is_variadic),
           body(body) {}
-
-    std::any accept(Visitor* visitor) override { return visitor->visit(this); }
-};
-
-/**
- * @brief A module declaration statement.
- *
- * Allows one to explicitly declare a module, which can be used to organize code
- * into separate modules.
- */
-class Stmt::Module : public Stmt {
-public:
-    // The name of the module. A unique case where a declaration uses a name
-    // instead of an identifier, since module names can be multi-part.
-    std::shared_ptr<Name> name;
-
-    // A weak pointer to the module node in the symbol tree.
-    std::weak_ptr<Node::Module> module_node;
-
-    Module(std::shared_ptr<Token> start_token, std::shared_ptr<Name> name)
-        : Stmt(start_token->location), name(name) {}
 
     std::any accept(Visitor* visitor) override { return visitor->visit(this); }
 };

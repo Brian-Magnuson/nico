@@ -335,11 +335,6 @@ std::any LocalChecker::visit(Stmt::Continue* stmt) {
     return std::any();
 }
 
-std::any LocalChecker::visit(Stmt::Module* /*stmt*/) {
-    // Module statements do not contain execution-space statements.
-    return std::any();
-}
-
 std::any LocalChecker::visit(Stmt::Print* stmt) {
     // Visit each expression in the print statement.
     for (auto& expr : stmt->expressions) {
