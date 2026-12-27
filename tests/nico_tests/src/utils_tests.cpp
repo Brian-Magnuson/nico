@@ -1,3 +1,4 @@
+#include <filesystem>
 #include <string_view>
 #include <unordered_set>
 #include <vector>
@@ -5,6 +6,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "nico_core/shared/dictionary.h"
+#include "nico_core/shared/file_system.h"
 #include "nico_core/shared/sets.h"
 #include "nico_core/shared/utils.h"
 
@@ -350,5 +352,48 @@ TEST_CASE("Utility dictionary", "[utils]") {
         REQUIRE(dict.get_index("grape") == 4);
 
         REQUIRE(dict.get_index("date") == -1);
+    }
+}
+
+TEST_CASE("In-memory file system", "[file_system]") {
+    InMemoryFileSystem file_system;
+
+    SECTION("Adds, reads, and checks files") {
+        const std::filesystem::path path = "src/main.nico";
+        const std::string expected_content = "print(\"hello\")";
+        file_system.add_file(path, expected_content);
+
+        REQUIRE(file_system.exists(path));
+        const auto [content, error] = file_system.read_file(path);
+        REQUIRE_FALSE(error);
+        REQUIRE(content == expected_content);
+    }
+
+    SECTION("Normalizes paths and updates existing files") {
+        file_system.add_file("src/./main.nico", "original");
+        REQUIRE(file_system.exists("src/tools/../main.nico"));
+
+        file_system.add_file("src/main.nico", "updated");
+        const auto [content, error] =
+            file_system.read_file("src/tools/../main.nico");
+        REQUIRE_FALSE(error);
+        REQUIRE(content == "updated");
+    }
+
+    SECTION("Reads empty files") {
+        file_system.add_file("empty.nico", "");
+
+        const auto [content, error] = file_system.read_file("empty.nico");
+        REQUIRE(file_system.exists("empty.nico"));
+        REQUIRE_FALSE(error);
+        REQUIRE(content.empty());
+    }
+
+    SECTION("Reports missing files") {
+        const auto [content, error] = file_system.read_file("missing.nico");
+
+        REQUIRE_FALSE(file_system.exists("missing.nico"));
+        REQUIRE(content.empty());
+        REQUIRE(error == std::errc::no_such_file_or_directory);
     }
 }
