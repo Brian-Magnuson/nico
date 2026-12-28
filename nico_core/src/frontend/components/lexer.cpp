@@ -787,7 +787,15 @@ void Lexer::scan_token() {
         add_token(match('=') ? Tok::BarEq : Tok::Bar);
         break;
     case '!':
-        add_token(match('=') ? Tok::BangEq : Tok::Bang);
+        if (match('=')) {
+            add_token(Tok::BangEq);
+        }
+        else if (match('#')) {
+            add_token(Tok::BangHash);
+        }
+        else {
+            add_token(Tok::Bang);
+        }
         break;
     case '=':
         if (match('='))

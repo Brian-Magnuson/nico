@@ -2372,6 +2372,8 @@ std::optional<std::shared_ptr<Annotation>> Parser::annotation() {
 
 // MARK: Interface
 
+// TODO: Add a function: apply_context_modifiers
+
 void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
     size_t start_size = context->stmts.size();
 

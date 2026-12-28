@@ -92,6 +92,7 @@ enum class Tok {
     ArraySize,
     Question,
     Hash,
+    BangHash,
 
     // Literals
 
