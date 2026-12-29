@@ -711,6 +711,18 @@ class Parser {
     std::optional<std::shared_ptr<Annotation>> annotation();
 
     /**
+     * @brief Applies a modifier to the provided context.
+     *
+     * @param context The context to which the modifier will be applied.
+     * @param modifier The modifier to apply.
+     * @return bool True if the modifier was applied successfully, false
+     * otherwise.
+     */
+    bool apply_context_modifier(
+        std::shared_ptr<FrontendContext>& context, const Modifier& modifier
+    );
+
+    /**
      * @brief Parses the vector of tokens contained in the provided context into
      * an AST.
      *

@@ -153,6 +153,12 @@ enum class Err {
     ModifierWithoutStatement,
     // A modifier was found that cannot be applied to the following statement.
     InvalidModifierForStatement,
+    // A context modifier was found that cannot be applied to the current
+    // context.
+    InvalidModifierForContext,
+    // A modifier was found that does not require any arguments but was given
+    // some.
+    ModifierUnexpectedArguments,
     // A modifier was found that requires arguments but was not given any.
     ModifierExpectedArguments,
     // A modifier was found with an invalid set of arguments.

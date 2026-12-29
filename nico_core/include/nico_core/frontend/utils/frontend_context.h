@@ -55,6 +55,9 @@ public:
     std::vector<std::shared_ptr<Stmt>> stmts;
     // The module statement, if any, in the AST.
     std::optional<std::shared_ptr<Stmt::Module>> module_stmt;
+    // Whether this context is for the start module. This is used to determine
+    // whether to emit a main function in the IR module.
+    bool is_start_module = false;
     // The module node in the symbol tree corresponding to the module for this
     // context.
     std::weak_ptr<Node::Module> module_node;

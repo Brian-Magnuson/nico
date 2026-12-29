@@ -2372,12 +2372,52 @@ std::optional<std::shared_ptr<Annotation>> Parser::annotation() {
 
 // MARK: Interface
 
-// TODO: Add a function: apply_context_modifiers
+bool Parser::apply_context_modifier(
+    std::shared_ptr<FrontendContext>& context, const Modifier& modifier
+) {
+    if (modifier.identifier == "start") {
+        if (!modifier.args.empty()) {
+            Diagnostics::inst().emit_error(
+                Err::ModifierUnexpectedArguments,
+                "The `start` modifier does not take any arguments.",
+                modifier.location
+            );
+        }
+        context->is_start_module = true;
+        return true;
+    }
+    return false;
+}
 
 void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
     size_t start_size = context->stmts.size();
 
     while (!is_at_end()) {
+        // Modifiers
+        if (match({Tok::BangHash})) {
+            if (peek()->tok_type != Tok::LSquare) {
+                Diagnostics::inst().emit_error(
+                    Err::UnexpectedTokenAfterHash,
+                    "Expected directive or modifier list after `#`.",
+                    previous()->location
+                );
+                synchronize_statements();
+                continue;
+            }
+            std::optional<std::vector<Modifier>> modifiers = modifier_list();
+            for (const auto& modifier : *modifiers) {
+                bool result = apply_context_modifier(context, modifier);
+                if (!result) {
+                    Diagnostics::inst().emit_error(
+                        Err::InvalidModifierForContext,
+                        "This modifier cannot be applied to the context.",
+                        modifier.location
+                    );
+                }
+            }
+            continue;
+        }
+        // Statements
         auto stmt = statement();
         if (!stmt.has_value()) {
             synchronize_statements();
