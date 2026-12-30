@@ -1275,3 +1275,44 @@ TEST_CASE("Parser modifiers linkage and symbol", "[parser]") {
         );
     }
 }
+
+TEST_CASE("Parser context modifiers", "[parser]") {
+    SECTION("Start modifier") {
+        run_parser_stmt_test(
+            R"(
+            !#[start]
+            )",
+            {"(stmt:eof)"}
+        );
+    }
+
+    SECTION("Start modifier on non-top-level statement") {
+        run_parser_stmt_error_test(
+            R"(
+            namespace ns {
+                !#[start]
+            }
+            )",
+            Err::NotAnExpression
+        );
+    }
+
+    SECTION("Start modifier with arguments") {
+        run_parser_stmt_error_test(
+            R"(
+            !#[start(arg)]
+            )",
+            Err::ModifierUnexpectedArguments
+        );
+    }
+
+    SECTION("Start modifier does not apply to statement") {
+        run_parser_stmt_test(
+            R"(
+            !#[start]
+            pass
+            )",
+            {"(stmt:pass)", "(stmt:eof)"}
+        );
+    }
+}
