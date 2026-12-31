@@ -2382,8 +2382,47 @@ bool Parser::apply_context_modifier(
                 "The `start` modifier does not take any arguments.",
                 modifier.location
             );
+            return false;
         }
         context->is_start_module = true;
+        return true;
+    }
+    else if (modifier.identifier == "module") {
+        if (modifier.args.size() < 1 ||
+            modifier.args[0]->tok_type != Tok::Identifier) {
+            Diagnostics::inst().emit_error(
+                Err::ModifierInvalidArguments,
+                "The `module` modifier requires at least one identifier "
+                "argument for the module name.",
+                modifier.location
+            );
+            return false;
+        }
+        auto name = std::make_shared<Name>(modifier.args[0]);
+        for (size_t i = 1; i < modifier.args.size(); i += 2) {
+            if (modifier.args[i]->tok_type != Tok::ColonColon) {
+                Diagnostics::inst().emit_error(
+                    Err::ModifierInvalidArguments,
+                    "The `module` modifier requires `::` between identifiers "
+                    "in the module name.",
+                    modifier.args[i]->location
+                );
+                return false;
+            }
+            if (i + 1 >= modifier.args.size() ||
+                modifier.args[i + 1]->tok_type != Tok::Identifier) {
+                Diagnostics::inst().emit_error(
+                    Err::ModifierInvalidArguments,
+                    "The `module` modifier requires an identifier after `::`.",
+                    modifier.args[i]->location
+                );
+                return false;
+            }
+            name = std::make_shared<Name>(name, modifier.args[i + 1]);
+        }
+        // For now, do nothing with the module name. In the future, we will use
+        // it to set the module name in the context.
+        // TODO: Implement module name handling in the context.
         return true;
     }
     return false;

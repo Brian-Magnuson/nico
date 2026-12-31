@@ -429,6 +429,8 @@ void GlobalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
             symbol_tree->add_module(context->module_name, location);
     }
     context->module_node = module_node_opt.value();
+    // TODO: Remove depedence on Stmt::Module; we should also be able to use
+    // context modifiers to set the module name.
     // TODO: Check for errors in module node creation.
 
     for (size_t i = context->stmts_processed; i < context->stmts.size(); ++i) {
