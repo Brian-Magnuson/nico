@@ -1315,4 +1315,49 @@ TEST_CASE("Parser context modifiers", "[parser]") {
             {"(stmt:pass)", "(stmt:eof)"}
         );
     }
+
+    SECTION("Module modifier with identifier") {
+        run_parser_stmt_test(
+            R"(
+            !#[module(my_module)]
+            )",
+            {"(stmt:eof)"}
+        );
+    }
+
+    SECTION("Module modifier with multiple identifiers") {
+        run_parser_stmt_test(
+            R"(
+            !#[module(my_module::sub_module)]
+            )",
+            {"(stmt:eof)"}
+        );
+    }
+
+    SECTION("Module modifier malformed name") {
+        run_parser_stmt_error_test(
+            R"(
+            !#[module(my_module::)]
+            )",
+            Err::ModifierInvalidArguments
+        );
+    }
+
+    SECTION("Module modifier requires identifier") {
+        run_parser_stmt_error_test(
+            R"(
+            !#[module]
+            )",
+            Err::ModifierInvalidArguments
+        );
+    }
+
+    SECTION("Module modifier with non-identifier argument") {
+        run_parser_stmt_error_test(
+            R"(
+            !#[module(123)]
+            )",
+            Err::ModifierInvalidArguments
+        );
+    }
 }
