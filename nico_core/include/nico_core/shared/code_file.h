@@ -10,6 +10,8 @@
 #include <string>
 #include <utility>
 
+#include "nico_core/shared/utils.h"
+
 namespace nico {
 
 /**
@@ -92,6 +94,20 @@ public:
 
         file.close();
         return code_file;
+    }
+
+    /**
+     * @brief Converts the stem of the file path to an identifier string.
+     *
+     * Used for generating the module name from the file path.
+     *
+     * @return std::string A string representing the identifier derived from the
+     * file path's stem.
+     */
+    std::string get_module_identifier() const {
+        return string_to_identifier(
+            std::filesystem::path(path_string).stem().string()
+        );
     }
 };
 

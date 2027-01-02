@@ -10,7 +10,6 @@
 #include <llvm/IR/Module.h>
 #include <llvm/Target/TargetMachine.h>
 
-#include "nico_core/frontend/utils/ast_node.h"
 #include "nico_core/frontend/utils/mir.h"
 #include "nico_core/frontend/utils/nodes.h"
 #include "nico_core/frontend/utils/symbol_tree.h"
@@ -47,14 +46,14 @@ public:
     CompileMode compile_mode = CompileMode::None;
     // The file being compiled.
     std::shared_ptr<CodeFile> file;
-    // The name of the Nico module.
-    std::string module_name;
     // The tokens scanned from the last input.
     std::vector<std::shared_ptr<Token>> scanned_tokens;
     // The AST containing all statements processed so far.
     std::vector<std::shared_ptr<Stmt>> stmts;
-    // The module statement, if any, in the AST.
-    std::optional<std::shared_ptr<Stmt::Module>> module_stmt;
+    // A custom module name for the front end context. If this is set, it will
+    // be used as the module name instead of the default module name derived
+    // from the file path.
+    std::optional<std::shared_ptr<Name>> custom_module_name;
     // Whether this context is for the start module. This is used to determine
     // whether to emit a main function in the IR module.
     bool is_start_module = false;
@@ -89,9 +88,6 @@ public:
         context->status = Status::OK;
         context->compile_mode = compile_mode;
         context->file = file;
-        context->module_name = string_to_identifier(
-            std::filesystem::path(file->path_string).stem().string()
-        );
         context->scanned_tokens.clear();
         context->stmts.clear();
         context->mir_module = MIRModule::create();
@@ -109,7 +105,8 @@ public:
         context->symbol_tree = std::make_shared<SymbolTree>(data_layout);
 
         context->mod_ctx.initialize(
-            context->module_name,
+
+            context->file->get_module_identifier(),
             std::move(target_machine)
         );
 
@@ -125,11 +122,6 @@ public:
     void set_code_file_for_next_repl_iteration(std::shared_ptr<CodeFile> file) {
         status = Status::OK;
         this->file = file;
-        std::string module_name = string_to_identifier(
-            std::filesystem::path(file->path_string).stem().string()
-
-        );
-        this->module_name = std::string(module_name);
         // We unseal the module node so that we can add new symbols to it in the
         // next REPL iteration.
         module_node.lock()->is_sealed = false;
@@ -143,18 +135,20 @@ public:
             return;
         }
         symbol_tree->current_scope = symbol_tree->root_scope;
-        mod_ctx.initialize(module_name, std::move(target_machine));
+        mod_ctx.initialize(
+            this->file->get_module_identifier(),
+            std::move(target_machine)
+        );
     }
 
     /**
-     * @brief Sets the name of the module in the frontend context and the IR
+     * @brief Sets the name of the module in the IR
      * module.
      *
      * @param module_name The new name for the module.
      */
     void set_module_name(std::string_view module_name) {
-        this->module_name = std::string(module_name);
-        mod_ctx.set_module_name(module_name);
+        mod_ctx.set_module_name(string_to_identifier(module_name));
     }
 
     /**

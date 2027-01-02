@@ -416,21 +416,21 @@ void GlobalChecker::run_check(std::shared_ptr<FrontendContext>& context) {
     symbol_tree->clear_modified();
 
     std::optional<std::shared_ptr<Node::Module>> module_node_opt;
-    if (context->module_stmt.has_value()) {
+    if (context->custom_module_name.has_value()) {
         module_node_opt =
-            symbol_tree->add_module(context->module_stmt.value()->name);
+            symbol_tree->add_module(context->custom_module_name.value());
         context->set_module_name(
-            context->module_stmt.value()->name->to_string()
+            context->custom_module_name.value()->to_string()
         );
     }
     else {
         Location location = Location(context->file);
-        module_node_opt =
-            symbol_tree->add_module(context->module_name, location);
+        module_node_opt = symbol_tree->add_module(
+            context->file->get_module_identifier(),
+            location
+        );
     }
     context->module_node = module_node_opt.value();
-    // TODO: Remove depedence on Stmt::Module; we should also be able to use
-    // context modifiers to set the module name.
     // TODO: Check for errors in module node creation.
 
     for (size_t i = context->stmts_processed; i < context->stmts.size(); ++i) {

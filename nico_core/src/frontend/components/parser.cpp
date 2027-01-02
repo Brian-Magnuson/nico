@@ -2472,7 +2472,7 @@ void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
                 );
                 continue;
             }
-            if (context->module_stmt.has_value()) {
+            if (context->custom_module_name.has_value()) {
                 Diagnostics::inst().emit_error(
                     Err::MultipleModuleStatements,
                     "Module statement already present in this compilation "
@@ -2481,12 +2481,13 @@ void Parser::run_parse(std::shared_ptr<FrontendContext>& context) {
                 );
                 Diagnostics::inst().emit_note(
                     "Previous module statement here.",
-                    context->module_stmt.value()->location
+                    context->custom_module_name.value()->identifier->location
                 );
             }
             else {
-                context->module_stmt =
+                std::shared_ptr<Stmt::Module> module_stmt =
                     std::dynamic_pointer_cast<Stmt::Module>(stmt.value());
+                context->custom_module_name = module_stmt->name;
             }
             continue;
         }

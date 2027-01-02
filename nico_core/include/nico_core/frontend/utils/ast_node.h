@@ -103,6 +103,8 @@ public:
 
     std::any accept(Visitor* visitor) override { return std::any(); }
 };
+// TODO: Consider complete deprecation and removal of Stmt::Module, since we can
+// use context modifiers to set the module name instead.
 
 /**
  * @brief An expression statement.
